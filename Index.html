@@ -1,0 +1,3285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a3f4a">
+  <title>САПСАПЫЧ — каталог сапбордов</title>
+  <!-- SDK мини-приложения Telegram: тема, кнопка «Назад», высота вьюпорта.
+       ВАЖНО: подключён с async — telegram.org в России часто недоступен, и обычный
+       (блокирующий) тег подвешивал разбор страницы на минуту: в браузере был белый
+       экран, пока запрос не отвалится по таймауту. С async витрина рисуется сразу,
+       а интеграция подключается, только если SDK реально загрузился.
+       Вне Telegram скрипт просто не находит window.Telegram.WebApp. -->
+  <script src="https://telegram.org/js/telegram-web-app.js" async></script>
+  <style>
+    /* =========================================================================
+       ШАБЛОН «ВТОРОЙ» — витрина САПСАПЫЧ
+       Тёплая песочная бумага, глубокий океан и коралловый акцент.
+       ========================================================================= */
+
+    :root {
+      --paper: #f6f1e8;
+      --paper-deep: #efe7d8;
+      --surface: #ffffff;
+      --ink: #0f1f1c;
+      --muted: #6b7a72;
+      --line: #e6ddcd;
+      --line-strong: #d5c9b4;
+      --ocean: #0a3f4a;
+      --ocean-2: #0e5a63;
+      --aqua: #14b8a6;
+      --aqua-soft: rgba(20, 184, 166, .12);
+      --coral: #ff6a4d;
+      --coral-dark: #e4543a;
+      --good: #17825f;
+      --radius-lg: 22px;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --ctl: 44px;
+      --shadow-card: 0 1px 2px rgba(15, 31, 28, .05), 0 12px 28px -18px rgba(15, 31, 28, .35);
+      --shadow-pop: 0 24px 60px -20px rgba(10, 63, 74, .45);
+      --maxw: 1240px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; }
+    button { font: inherit; }
+
+    .shell { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
+
+    /* ------------------------------------------------------------------ */
+    /*  Хиро: тёмная вода, волна и главный заголовок                      */
+    /* ------------------------------------------------------------------ */
+
+    .hero {
+      position: relative;
+      background:
+        radial-gradient(120% 90% at 12% 0%, #12707a 0%, transparent 55%),
+        radial-gradient(100% 80% at 88% 10%, #0f8f86 0%, transparent 48%),
+        linear-gradient(160deg, #0a3f4a 0%, #072c34 100%);
+      color: #eef7f4;
+      padding-bottom: 78px;
+      overflow: hidden;
+    }
+    .hero__waves {
+      position: absolute; inset: auto 0 -1px 0; width: 100%; height: 74px;
+      display: block; pointer-events: none;
+    }
+    .hero__top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 18px 0 6px; flex-wrap: wrap;
+    }
+    .logo { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo__mark {
+      width: 52px; height: 52px; flex: 0 0 auto;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .22);
+      display: grid; place-items: center;
+      overflow: hidden;
+    }
+    .logo__mark img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+    .logo__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .logo__name {
+      font-size: 19px; font-weight: 800; letter-spacing: .04em;
+      text-transform: uppercase; line-height: 1.1;
+    }
+    .logo__subtitle, .brand__subtitle {
+      font-size: 12.5px; color: rgba(238, 247, 244, .72); letter-spacing: .01em;
+    }
+
+    /* Контакты в хиро: телефон и круглые иконки мессенджеров */
+    .hero__contacts { display: inline-flex; align-items: center; gap: 8px; }
+    .phone-chip {
+      display: inline-flex; align-items: center; gap: 9px;
+      height: var(--ctl); padding: 0 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .12);
+      border: 1px solid rgba(255, 255, 255, .22);
+      color: #ffffff; font-weight: 700; font-size: 14.5px;
+      white-space: nowrap;
+      transition: background .18s ease, border-color .18s ease;
+    }
+    .phone-chip:hover { background: rgba(255, 255, 255, .2); border-color: rgba(255, 255, 255, .38); }
+    .phone-chip svg { width: 17px; height: 17px; flex: 0 0 auto; }
+    .icon-btn {
+      width: var(--ctl); height: var(--ctl);
+      display: inline-grid; place-items: center;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .12);
+      border: 1px solid rgba(255, 255, 255, .22);
+      color: #ffffff;
+      transition: background .18s ease, transform .18s ease;
+    }
+    .icon-btn svg { width: 20px; height: 20px; }
+    .icon-btn:hover { background: rgba(255, 255, 255, .22); transform: translateY(-1px); }
+
+    .hero__body { padding: 34px 0 0; max-width: 760px; }
+    .hero__eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(20, 184, 166, .18);
+      border: 1px solid rgba(20, 184, 166, .38);
+      color: #b8f2e9; font-size: 12px; font-weight: 700;
+      letter-spacing: .06em; text-transform: uppercase;
+    }
+    .hero__eyebrow svg { width: 15px; height: 15px; }
+    .hero__title {
+      margin: 16px 0 10px;
+      font-size: clamp(28px, 4.6vw, 46px);
+      line-height: 1.06;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+    .hero__title em { font-style: normal; color: #7fe3d6; }
+    .hero__lead {
+      margin: 14px 0 0; max-width: 560px;
+      font-size: clamp(15px, 1.9vw, 19px);
+      font-weight: 700;
+      letter-spacing: -.01em;
+      color: rgba(238, 247, 244, .92);
+    }
+    .hero__facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .fact {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 14px; border-radius: 12px;
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .16);
+      font-size: 13px; font-weight: 600; color: rgba(238, 247, 244, .92);
+    }
+    .fact svg { width: 16px; height: 16px; color: #7fe3d6; }
+
+    /* ------------------------------------------------------------------ */
+    /*  Панель фильтров: склады, поиск, категории                          */
+    /* ------------------------------------------------------------------ */
+
+    .filters {
+      position: sticky; top: 0; z-index: 30;
+      margin-top: -40px;
+      background: transparent;
+      padding-bottom: 10px;
+    }
+    .filters__card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .filters__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Переключатель складов: сегментированный контрол */
+    .warehouses {
+      display: inline-flex; gap: 4px; flex: 0 0 auto;
+      padding: 4px;
+      background: var(--paper-deep);
+      border-radius: 14px;
+    }
+    .wh {
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 0; min-height: 38px; padding: 4px 14px;
+      border-radius: 11px;
+      color: #566a62;
+      line-height: 1.15;
+      transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+    }
+    .wh__city { font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+    .wh__kind {
+      font-size: 9.5px; font-weight: 700; letter-spacing: .08em;
+      text-transform: uppercase; opacity: .55;
+    }
+    .wh:hover { color: var(--ocean); background: rgba(10, 63, 74, .06); }
+    .wh.is-active {
+      background: var(--ocean);
+      color: #ffffff;
+      box-shadow: 0 6px 16px -8px rgba(10, 63, 74, .8);
+    }
+    .wh.is-active .wh__kind { opacity: .7; }
+
+    /* Поиск с иконкой весла */
+    .searchbox {
+      position: relative; flex: 1 1 260px; min-width: 180px;
+      display: flex; align-items: center;
+    }
+    .searchbox__icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      width: 18px; height: 18px; color: var(--muted); pointer-events: none;
+    }
+    .search {
+      width: 100%;
+      height: var(--ctl);
+      padding: 0 14px 0 42px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+    }
+    .search::placeholder { color: #8b968f; }
+    .search:focus {
+      background: #ffffff;
+      border-color: var(--aqua);
+      box-shadow: 0 0 0 4px var(--aqua-soft);
+    }
+
+    /* Категории */
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { height: 0; }
+    .chips.is-scrollable:not(.is-end) {
+      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+      mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+    }
+    .chip {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 38px; padding: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: #4d5f57;
+      font-size: 13.5px; font-weight: 700; white-space: nowrap;
+      cursor: pointer;
+      transition: background .16s ease, color .16s ease, border-color .16s ease;
+    }
+    .chip:hover { border-color: var(--line-strong); color: var(--ink); }
+    .chip.is-active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Список товаров                                                    */
+    /* ------------------------------------------------------------------ */
+
+    .content { padding: 26px 0 40px; }
+    .meta {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin: 0 2px 16px;
+      color: var(--muted); font-size: 13.5px; font-weight: 600;
+    }
+    .meta__count b { color: var(--ink); font-weight: 800; }
+
+    .grid {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(252px, 1fr));
+    }
+
+    /* Карточка товара */
+    .card {
+      display: flex; flex-direction: column;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: visible;
+      position: relative;
+      box-shadow: var(--shadow-card);
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--line-strong);
+      box-shadow: 0 2px 4px rgba(15, 31, 28, .05), 0 26px 40px -26px rgba(10, 63, 74, .55);
+    }
+    .card.is-menu-open { z-index: 6; }
+
+    .card__media {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background:
+        radial-gradient(90% 80% at 50% 10%, #ffffff 0%, #f7f4ee 60%, #efe9dd 100%);
+      overflow: hidden;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .card__media img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: contain;
+      padding: 14px;
+      /* Пока фото не пришло, буквенная заглушка должна быть чистой:
+         текст alt не показываем, картинка проявляется после загрузки */
+      opacity: 0;
+      color: transparent;
+      transition: transform .5s cubic-bezier(.2, .7, .3, 1), opacity .25s ease;
+    }
+    .card__media.has-image img { opacity: 1; }
+    .card:hover .card__media img { transform: scale(1.045); }
+
+    .ph {
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      background: linear-gradient(150deg, var(--c1, #dff3ef), var(--c2, #bfe6df));
+      color: #0a3f4a;
+      font-size: 44px; font-weight: 800;
+      letter-spacing: -.02em;
+      user-select: none;
+      opacity: .9;
+    }
+    .has-image .ph { display: none; }
+
+    .tag {
+      position: absolute; left: 12px; top: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .92);
+      border: 1px solid var(--line);
+      color: #0a3f4a;
+      font-size: 10.5px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: .08em;
+      backdrop-filter: blur(4px);
+    }
+
+    .card__body { display: flex; flex-direction: column; gap: 7px; padding: 16px 16px 14px; flex: 1; }
+    .card__title {
+      margin: 0;
+      font-size: 16px; font-weight: 800; letter-spacing: -.015em;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.6em;
+    }
+    .card__title:hover { color: var(--ocean-2); }
+    .card__code { font-size: 12px; color: var(--muted); font-weight: 600; }
+    /* Артикул слева, «Двухслойный» — напротив него, справа.
+       В узкой карточке значок переносится на свою строку и остаётся справа */
+    .card__meta {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .card__meta .card__badge { flex: 0 0 auto; margin-left: auto; }
+
+    .card__badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      align-self: flex-start;
+      padding: 3px 9px 3px 7px;
+      border-radius: 999px;
+      background: var(--aqua-soft);
+      color: #0d7a70;
+      font-size: 11.5px; font-weight: 700;
+    }
+    .card__badge svg { width: 13px; height: 13px; display: block; }
+    .card__badge.is-hidden { display: none; }
+
+    .card__specs { font-size: 12.5px; font-weight: 600; color: #4d6b60; }
+    .card__specs.is-hidden { display: none; }
+    .card__load { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .card__load.is-hidden { display: none; }
+    .card__desc { display: none; }
+
+    /* Цены в карточке витрины: за 1 штуку слева, опт справа, подписи мельче под числами.
+       Наличие — ниже цен, за разделительной линией */
+    .card__prices {
+      display: flex; flex-direction: column; gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      min-width: 0;
+    }
+    .card__prices-row {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .card__prices-stock {
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+    .card__prices .price {
+      /* цена за 1 шт. того же размера, что и оптовая */
+      font-size: clamp(14px, 4vw, 18px);
+      line-height: 1.05;
+      white-space: nowrap;
+      letter-spacing: -.02em;
+    }
+    .card__prices .price-item__value {
+      font-size: clamp(14px, 4vw, 18px);
+      white-space: nowrap;
+    }
+    .card__prices .price-item__caption { font-size: 10.5px; }
+    .price {
+      font-size: 24px; font-weight: 800; letter-spacing: -.03em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .stock {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; color: var(--good);
+      white-space: nowrap;
+    }
+    .stock::before {
+      content: ""; width: 7px; height: 7px; border-radius: 50%;
+      background: currentColor;
+    }
+    .stock.is-out { color: #b0472f; }
+
+    .card__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; margin-top: 12px; }
+
+    /* Кнопки */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: var(--ctl);
+      padding: 0 16px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      font-size: 13.5px; font-weight: 800; letter-spacing: .01em;
+      cursor: pointer;
+      transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn--ghost {
+      background: var(--paper);
+      border-color: var(--line);
+      color: var(--ink);
+    }
+    .btn--ghost:hover { background: #ffffff; border-color: var(--line-strong); }
+    .btn--vk {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: #ffffff;
+      box-shadow: 0 10px 20px -12px rgba(255, 106, 77, .9);
+    }
+    .btn--vk:hover { background: var(--coral-dark); border-color: var(--coral-dark); }
+    .card__actions .btn { padding: 0 10px; }
+
+    /* Меню мессенджеров */
+    .contact { position: relative; min-width: 0; }
+    .contact__toggle { width: 100%; min-width: 0; }
+    .contact__caret {
+      width: 0; height: 0; margin-left: 6px;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid currentColor;
+      opacity: .8;
+    }
+    .contact-menu {
+      position: absolute; top: calc(100% + 6px); right: 0; z-index: 40;
+      display: none; flex-direction: column; gap: 2px;
+      min-width: max-content; max-width: calc(100vw - 28px);
+      padding: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow-pop);
+    }
+    .contact.is-open .contact-menu { display: flex; }
+    .contact--up .contact-menu { top: auto; bottom: calc(100% + 6px); }
+    .contact-menu__item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 10px; border-radius: 10px;
+      font-size: 14px; font-weight: 700;
+      white-space: nowrap;
+    }
+    .contact-menu__item:hover { background: var(--paper); }
+    .contact-menu__icon { width: 22px; height: 22px; flex: 0 0 auto; }
+    .contact-menu__icon svg { width: 22px; height: 22px; display: block; }
+
+    /* ------------------------------------------------------------------ */
+    /*  Служебные состояния                                               */
+    /* ------------------------------------------------------------------ */
+
+    .loader { max-width: 420px; margin: 60px auto 30px; text-align: center; }
+    .loader.is-hidden { display: none; }
+    .loader__paddle { width: 54px; height: 54px; margin: 0 auto 14px; color: var(--ocean-2); animation: paddle 1.8s ease-in-out infinite; }
+    @keyframes paddle {
+      0%, 100% { transform: rotate(-7deg); }
+      50% { transform: rotate(7deg); }
+    }
+    .loader__text { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+    .loader__track {
+      height: 6px; border-radius: 999px; background: var(--paper-deep);
+      overflow: hidden;
+    }
+    .loader__fill {
+      height: 100%; width: 0; border-radius: 999px;
+      background: linear-gradient(90deg, var(--aqua), var(--ocean-2));
+      transition: width .4s ease;
+    }
+    .loader__percent { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
+
+    .state { padding: 60px 20px; text-align: center; color: var(--muted); font-size: 15px; font-weight: 600; }
+    .state.is-hidden { display: none; }
+    .state__icon { width: 64px; height: 64px; margin: 0 auto 14px; color: var(--line-strong); }
+    .state__hint { display: block; margin-top: 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
+
+    /* ------------------------------------------------------------------ */
+    /*  Карточка товара: галерея слева, сведения справа (шторка на телефоне) */
+    /* ------------------------------------------------------------------ */
+
+    .modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .modal.is-hidden { display: none; }
+    .modal__backdrop {
+      position: absolute; inset: 0;
+      background: rgba(6, 32, 38, .55);
+      backdrop-filter: blur(4px);
+    }
+    .modal__panel {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+      width: min(1060px, 100%);
+      max-height: min(90vh, 940px);
+      background: var(--surface);
+      border-radius: 26px;
+      box-shadow: var(--shadow-pop);
+      overflow: hidden;
+      animation: cardIn .28s cubic-bezier(.2, .8, .3, 1);
+    }
+    @keyframes cardIn { from { transform: translateY(14px) scale(.99); opacity: .5; } to { transform: none; opacity: 1; } }
+
+    .modal__close {
+      position: absolute; right: 16px; top: 16px; z-index: 5;
+      width: 44px; height: 44px;
+      display: grid; place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .95);
+      color: var(--ink);
+      font-size: 20px; line-height: 1;
+      cursor: pointer;
+      transition: background .16s ease, transform .16s ease;
+    }
+    .modal__close:hover { background: var(--paper); transform: rotate(90deg); }
+
+    /* ---------- галерея ---------- */
+
+    .gallery {
+      display: flex; flex-direction: column;
+      min-height: 0;
+      background: #f1ece2;
+      border-right: 1px solid var(--line);
+    }
+    .gallery__stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 300px;
+      margin: 14px 14px 10px;
+      /* Флекс, а не grid: в grid процентная max-height у картинки не считается
+         и фото вылезало за пределы сцены */
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    .gallery__stage img {
+      max-width: 100%; max-height: 100%;
+      width: auto; height: auto;
+      object-fit: contain;
+      padding: 24px 24px 18px;
+      cursor: zoom-in;
+      opacity: 0;
+      color: transparent;
+      transition: transform .25s ease, opacity .25s ease;
+    }
+    .gallery__stage.has-image img { opacity: 1; }
+    .gallery__stage img:hover { transform: scale(1.015); }
+    .gallery__stage .ph { font-size: 82px; }
+
+    .gallery__nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 44px; height: 44px;
+      display: grid; place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .95);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 8px 20px -14px rgba(10, 63, 74, .8);
+      transition: background .16s ease, transform .16s ease;
+    }
+    .gallery__nav svg { width: 20px; height: 20px; }
+    .gallery__nav:hover { background: var(--paper); }
+    .gallery__nav--prev { left: 12px; }
+    .gallery__nav--next { right: 12px; }
+    .gallery__nav.is-hidden { display: none; }
+
+    .gallery__counter {
+      position: absolute; right: 14px; top: 14px;
+      padding: 5px 10px; border-radius: 999px;
+      background: rgba(255, 255, 255, .92);
+      border: 1px solid var(--line);
+      font-size: 11.5px; font-weight: 800; color: #4d5f57;
+      letter-spacing: .04em; font-variant-numeric: tabular-nums;
+    }
+    .gallery__counter.is-hidden { display: none; }
+
+    .gallery__zoom {
+      position: absolute; left: 14px; bottom: 14px;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 13px; border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .95);
+      color: var(--ink);
+      font-size: 12.5px; font-weight: 800;
+      cursor: pointer;
+      transition: border-color .16s ease, background .16s ease;
+    }
+    .gallery__zoom svg { width: 15px; height: 15px; }
+    .gallery__zoom:hover { border-color: var(--line-strong); background: #fff; }
+    .gallery__zoom.is-hidden { display: none; }
+
+    .gallery__thumbs { display: flex; gap: 8px; padding: 0 18px 18px; overflow-x: auto; scrollbar-width: none; }
+    .gallery__thumbs::-webkit-scrollbar { height: 0; }
+    .gallery__thumbs.is-hidden { display: none; }
+    .thumb {
+      flex: 0 0 auto;
+      width: 64px; height: 64px;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      cursor: pointer;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .thumb.is-active { border-color: var(--ocean); box-shadow: 0 0 0 2px rgba(10, 63, 74, .16); }
+    .thumb:hover { border-color: var(--line-strong); }
+
+    /* ---------- сведения о товаре ---------- */
+
+    .sheet {
+      display: flex; flex-direction: column; gap: 14px;
+      padding: 26px 26px 22px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .sheet__head { display: flex; flex-direction: column; gap: 6px; }
+    .modal__tag {
+      align-self: flex-start;
+      padding: 5px 11px; border-radius: 999px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      color: #4d5f57;
+      font-size: 10.5px; font-weight: 800;
+      letter-spacing: .08em; text-transform: uppercase;
+    }
+    .modal__title { margin: 2px 0 0; font-size: clamp(21px, 2.4vw, 27px); font-weight: 800; letter-spacing: -.025em; line-height: 1.15; }
+    .sheet__meta {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-top: 2px;
+    }
+    .modal__badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px 4px 8px;
+      border-radius: 999px;
+      background: var(--aqua-soft);
+      color: #0d7a70;
+      font-size: 11.5px; font-weight: 700;
+      white-space: nowrap;
+    }
+    .modal__badge svg { width: 13px; height: 13px; display: block; }
+    .modal__badge.is-hidden { display: none; }
+    .modal__code { font-size: 12.5px; color: var(--muted); font-weight: 700; letter-spacing: .01em; }
+
+    /* ---------- цены: за 1 штуку слева, опт справа, подписи мельче под числами ---------- */
+
+    .prices {
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .prices__row {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 18px;
+    }
+    /* Линия между ценами и наличием — та же, что отделяет характеристики от цены */
+    .prices__stock {
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+    .price-item { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .price-item--opt { align-items: flex-end; text-align: right; }
+    .price-item.is-hidden { display: none; }
+    .price-item .price {
+      /* цена за 1 шт. того же размера, что и оптовая */
+      font-size: clamp(23px, 2.4vw, 28px);
+      line-height: 1.05;
+      letter-spacing: -.02em;
+    }
+    .price-item__value {
+      font-size: clamp(23px, 2.4vw, 28px); font-weight: 800;
+      line-height: 1.05; color: #0b6f66;
+      letter-spacing: -.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .price-item__caption {
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      letter-spacing: .01em;
+    }
+    .price-item--opt .price-item__caption { color: #0d7a70; }
+
+    /* ---------- характеристики плитками ---------- */
+
+    .sheet__block { display: flex; flex-direction: column; gap: 8px; }
+    .sheet__heading {
+      margin: 0;
+      font-size: 11.5px; font-weight: 800; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .specs.is-hidden { display: none; }
+    .spec {
+      display: grid;
+      grid-template-columns: 16px minmax(0, 1fr);
+      column-gap: 9px;
+      row-gap: 1px;
+      align-items: start;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+    }
+    .spec__icon {
+      grid-row: 1 / span 2;
+      align-self: center;
+      display: grid; place-items: center;
+      width: 16px; height: 16px;
+      color: var(--muted);
+    }
+    .spec__icon svg { width: 16px; height: 16px; display: block; }
+    .spec__label {
+      font-size: 10.5px; font-weight: 800; letter-spacing: .05em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .spec__value { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+
+    /* ---------- описание и комплектация ---------- */
+
+    .sheet__prose { display: flex; flex-direction: column; gap: 12px; }
+    .sheet__prose.is-hidden { display: none; }
+    .prose {
+      display: flex; flex-direction: column; gap: 4px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .prose__label {
+      font-size: 11px; font-weight: 800; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .prose__text { font-size: 13.5px; line-height: 1.5; color: #2d3d37; }
+
+    .sheet__actions { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .sheet__actions .btn { width: 100%; min-height: 46px; }
+
+    /* ---------- «Поделиться» ---------- */
+
+    .share { display: flex; flex-direction: column; gap: 8px; }
+    .share__label {
+      font-size: 11px; font-weight: 800; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .share__list { display: flex; align-items: center; gap: 8px; }
+    .share__btn {
+      flex: 1 1 0; min-width: 0; height: var(--ctl);
+      padding: 0;
+      display: grid; place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .share__btn svg { width: 21px; height: 21px; display: block; }
+    .share__btn:hover { background: #ffffff; border-color: var(--line-strong); }
+    .share__btn:active { transform: translateY(1px); }
+    .share__btn.is-done { background: rgba(20, 184, 166, .12); border-color: rgba(20, 184, 166, .55); }
+
+    /* ---------- всплывающее сообщение ---------- */
+
+    .toast {
+      position: fixed; left: 50%; bottom: 26px; z-index: 90;
+      /* width: max-content — иначе у position:fixed ширина считается от середины экрана
+         и длинная ссылка превращала тост в узкий высокий столбик */
+      width: max-content;
+      max-width: min(560px, calc(100vw - 32px));
+      transform: translate(-50%, 10px);
+      padding: 11px 18px;
+      border-radius: 18px;
+      background: rgba(10, 63, 74, .96);
+      color: #ffffff;
+      font-size: 13.5px; font-weight: 700; line-height: 1.4; text-align: center;
+      overflow-wrap: anywhere;
+      box-shadow: 0 18px 40px -18px rgba(10, 63, 74, .9);
+      opacity: 0; pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- просмотр фото ---------- */
+
+    .viewer {
+      position: fixed; inset: 0; z-index: 70;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      background: rgba(6, 32, 38, .55);
+      backdrop-filter: blur(4px);
+      cursor: zoom-out;
+    }
+    .viewer.is-hidden { display: none; }
+    .viewer img {
+      max-width: 100%; max-height: 100%;
+      width: auto; height: auto;
+      padding: 10px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 30px 80px -30px rgba(10, 63, 74, .8);
+      cursor: zoom-in;
+    }
+    .viewer.is-actual { display: block; overflow: auto; padding: 0; }
+    .viewer.is-actual img { max-width: none; max-height: none; padding: 0; border-radius: 0; box-shadow: none; }
+    .viewer__close {
+      position: fixed; top: 16px; right: 16px; z-index: 2;
+      width: 46px; height: 46px;
+      display: grid; place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 24px; line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 12px 28px -14px rgba(10, 63, 74, .7);
+    }
+    .viewer__nav {
+      position: fixed; top: 50%; transform: translateY(-50%); z-index: 2;
+      width: 48px; height: 48px;
+      display: grid; place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 12px 28px -14px rgba(10, 63, 74, .7);
+    }
+    .viewer__nav svg { width: 22px; height: 22px; }
+    .viewer__nav--prev { left: 16px; }
+    .viewer__nav--next { right: 16px; }
+    .viewer__nav.is-hidden { display: none; }
+    .viewer__counter {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, .95);
+      border: 1px solid var(--line);
+      color: #4d5f57; font-size: 12px; font-weight: 800;
+      letter-spacing: .04em; font-variant-numeric: tabular-nums;
+    }
+    .viewer__counter.is-hidden { display: none; }
+    .viewer__hint {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      padding: 8px 14px; border-radius: 999px;
+      background: rgba(255, 255, 255, .95);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12.5px; font-weight: 600;
+      white-space: nowrap; pointer-events: none;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Подвал                                                            */
+    /* ------------------------------------------------------------------ */
+
+    .foot {
+      margin-top: 10px;
+      background: linear-gradient(160deg, #0a3f4a 0%, #072c34 100%);
+      color: rgba(238, 247, 244, .82);
+      padding: 30px 0 34px;
+    }
+    .foot__inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .foot__brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .04em; color: #ffffff; }
+    .foot__brand svg { width: 22px; height: 22px; color: #7fe3d6; }
+    .foot__links { display: flex; align-items: center; gap: 8px; }
+    .foot a.icon-btn { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .2); }
+
+    /* ------------------------------------------------------------------ */
+    /*  Фокус и анимации                                                  */
+    /* ------------------------------------------------------------------ */
+
+    .btn:focus-visible,
+    .chip:focus-visible,
+    .wh:focus-visible,
+    .card__title:focus-visible,
+    .phone-chip:focus-visible,
+    .icon-btn:focus-visible,
+    .modal__close:focus-visible,
+    .modal__zoom:focus-visible,
+    .viewer__close:focus-visible,
+    .contact__toggle:focus-visible,
+    .contact-menu__item:focus-visible,
+    .share__btn:focus-visible,
+    .search:focus-visible {
+      outline: 3px solid rgba(20, 184, 166, .55);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+      .card:hover { transform: none; }
+      .card:hover .card__media img { transform: none; }
+      .modal__panel { animation: none; }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Планшеты                                                          */
+    /* ------------------------------------------------------------------ */
+
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 16px; }
+      .modal { padding: 16px; }
+      /* Одна колонка: галерея фиксированной высоты сверху, сведения прокручиваются.
+         Флекс, а не grid — иначе высокая галерея выдавливала низ карточки за пределы окна */
+      .modal__panel {
+        display: flex;
+        flex-direction: column;
+        grid-template-columns: none;
+        width: min(600px, 100%);
+        max-height: 92vh;
+        overflow: hidden;
+      }
+      .gallery { flex: 0 0 auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .gallery__stage { min-height: 0; height: min(42vh, 340px); flex: 0 0 auto; }
+      .gallery__stage img { padding: 18px; }
+      .sheet { flex: 1 1 auto; min-height: 0; padding: 22px 22px 20px; }
+      .hero { padding-bottom: 70px; }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Телефоны                                                          */
+    /* ------------------------------------------------------------------ */
+
+    @media (max-width: 640px) {
+      :root { --radius-lg: 20px; }
+      .shell { padding: 0 14px; }
+
+      .hero { padding-bottom: 44px; }
+      .hero__top { padding: 12px 0 2px; gap: 8px; }
+      .logo__mark { width: 44px; height: 44px; border-radius: 14px; }
+      .logo__name { font-size: 16px; }
+      .logo__subtitle, .brand__subtitle { font-size: 11.5px; }
+      .hero__contacts { width: 100%; justify-content: flex-start; }
+      .phone-chip { height: 44px; padding: 0 14px; font-size: 14px; }
+      .icon-btn { width: 44px; height: 44px; }
+      .hero__body { padding-top: 12px; }
+      .hero__title { margin: 10px 0 6px; font-size: clamp(23px, 6.6vw, 29px); }
+      .hero__lead { font-size: 14.5px; margin-top: 10px; }
+      .hero__facts { gap: 6px; margin-top: 10px; }
+      .fact { padding: 5px 9px; font-size: 11px; gap: 6px; }
+      .fact svg { width: 13px; height: 13px; }
+      .hero__waves { height: 40px; }
+
+      /* Приклеивается только панель фильтров, хиро уезжает */
+      .filters { margin-top: -30px; padding-bottom: 8px; }
+      .filters__card { padding: 10px; border-radius: 18px; gap: 8px; }
+      .filters__row { gap: 8px; flex-wrap: nowrap; }
+      .warehouses { padding: 3px; border-radius: 12px; }
+      .wh { min-height: 44px; padding: 4px 11px; }
+      .wh__city { font-size: 12.5px; }
+      .wh__kind { font-size: 9px; }
+      .searchbox { min-width: 0; }
+      .search { height: 44px; font-size: 14px; padding-left: 38px; }
+      .searchbox__icon { left: 12px; width: 17px; height: 17px; }
+      .chip { height: 44px; padding: 0 13px; font-size: 13px; }
+
+      .content { padding: 20px 0 32px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .card__body { padding: 12px 12px 12px; gap: 6px; }
+      .card__media { aspect-ratio: 1 / 1; }
+      .card__media img { padding: 10px; }
+      .card__title { font-size: 14.5px; }
+      .card__code { font-size: 11.5px; }
+      .card__badge { font-size: 10.5px; padding: 3px 8px 3px 6px; }
+      .card__specs, .card__load { font-size: 12px; }
+      .stock { font-size: 11.5px; }
+      .tag { left: 9px; top: 9px; padding: 4px 9px; font-size: 9.5px; }
+      .card__prices { gap: 6px; margin-top: 8px; padding-top: 8px; }
+      .card__prices .price { font-size: clamp(13px, 3.9vw, 16px); }
+      .card__prices .price-item__value { font-size: clamp(13px, 3.9vw, 16px); }
+      .card__prices .price-item__caption { font-size: 10px; }
+      .card__actions { grid-template-columns: 1fr; gap: 7px; margin-top: 10px; }
+      .card__actions .btn { min-height: 44px; font-size: 13px; }
+      .ph { font-size: 34px; }
+
+      /* Карточка товара — шторка снизу: галерея сверху, сведения прокручиваются */
+      .modal { align-items: flex-end; padding: 0; }
+      .modal__panel {
+        display: flex;
+        flex-direction: column;
+        grid-template-columns: none;
+        width: 100%;
+        height: 94%;
+        max-height: 94%;
+        border-radius: 24px 24px 0 0;
+        overflow: hidden;
+        animation: sheetUp .3s cubic-bezier(.2, .8, .3, 1);
+      }
+      @keyframes sheetUp { from { transform: translateY(40px); opacity: .7; } to { transform: none; opacity: 1; } }
+      .gallery { flex: 0 0 auto; }
+      /* Высота галереи ограничена, чтобы низ карточки всегда был доступен прокруткой */
+      .gallery__stage { height: min(38vh, 300px); flex: 0 0 auto; }
+      .gallery__stage img { padding: 14px; }
+      .gallery__thumbs { padding: 0 14px 14px; }
+      .thumb { width: 56px; height: 56px; }
+      .sheet {
+        flex: 1 1 auto; min-height: 0;
+        padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+        gap: 12px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .modal__title { font-size: 19px; }
+      .modal__close { width: 42px; height: 42px; right: 10px; top: 10px; }
+      .prices { gap: 12px; padding: 12px 14px; }
+      .price-item .price { font-size: 21px; }
+      .price-item__value { font-size: 21px; }
+      .price-item__caption { font-size: 11.5px; }
+      .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .spec { padding: 9px 10px; }
+      .spec__value { font-size: 13px; }
+      .sheet__actions { margin-top: 8px; }
+      .modal__actions .btn, .sheet__actions .btn { min-height: 46px; }
+
+      .viewer { padding: 10px; }
+      .viewer__close { width: 44px; height: 44px; top: 10px; right: 10px; font-size: 21px; }
+      .viewer__nav { width: 42px; height: 42px; }
+      .viewer__nav--prev { left: 8px; }
+      .viewer__nav--next { right: 8px; }
+      .viewer__hint { font-size: 11.5px; bottom: 12px; }
+
+      .foot { padding: 24px 0 28px; }
+      .foot__inner { justify-content: center; text-align: center; }
+    }
+
+    @media (max-width: 340px) {
+      .grid { grid-template-columns: 1fr; }
+      .card__media { aspect-ratio: 16 / 10; }
+      .card__actions { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* =========================================================================
+       TELEGRAM MINI APP
+       Всё ниже включается, только когда витрина открыта внутри Telegram
+       (script.js вешает на <body> класс tg-dark и выставляет переменную --tg-vh).
+       В обычном браузере не срабатывает ни одно правило.
+       ========================================================================= */
+
+    /* Безопасные зоны: в Telegram сверху шапка с кнопками, снизу — системная полоса.
+       env() страхует на iOS, --tg-safe-area-inset-* приходит из Telegram SDK. */
+    :root {
+      --tg-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px));
+      --tg-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+      --tg-left: max(env(safe-area-inset-left, 0px), var(--tg-safe-area-inset-left, 0px));
+      --tg-right: max(env(safe-area-inset-right, 0px), var(--tg-safe-area-inset-right, 0px));
+    }
+
+    /* Высота «стабильного» вьюпорта: без неё при появлении/скрытии панелей
+       Telegram страница прыгает. Fallback — обычные 100vh. */
+    body {
+      min-height: var(--tg-vh, 100vh);
+      padding-left: var(--tg-left);
+      padding-right: var(--tg-right);
+    }
+    .hero__top { padding-top: calc(18px + var(--tg-top)); }
+    .shell { padding-left: calc(20px + var(--tg-left)); padding-right: calc(20px + var(--tg-right)); }
+    @media (max-width: 640px) {
+      .shell { padding-left: calc(14px + var(--tg-left)); padding-right: calc(14px + var(--tg-right)); }
+    }
+
+    /* Тёмная тема Telegram.
+       Палитра витрины построена на переменных, поэтому меняем корневые токены,
+       а поверх — несколько блоков, где цвета были прописаны жёстко. */
+    body.tg-dark {
+      --paper: #0e1b1f;
+      --paper-deep: #12262b;
+      --surface: #16292f;
+      --ink: #e8f1ee;
+      --muted: #9fb4af;
+      --line: #23423f;
+      --line-strong: #2f5651;
+      --aqua-soft: rgba(45, 212, 191, .16);
+      --good: #34d399;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 28px -18px rgba(0, 0, 0, .8);
+      --shadow-pop: 0 24px 60px -20px rgba(0, 0, 0, .75);
+      color-scheme: dark;
+    }
+    /* Фотографии товаров — с белым фоном, поэтому подложка под ними остаётся светлой:
+       на тёмной она выглядела бы вырезанной и рвала карточку на части. */
+    body.tg-dark .card__media {
+      background: radial-gradient(90% 80% at 50% 10%, #fcfaf5 0%, #f3efe5 60%, #eae4d6 100%);
+    }
+    body.tg-dark .ph { background: linear-gradient(150deg, #1b3a3a, #14484a); }
+    body.tg-dark .search,
+    body.tg-dark .search:focus { background: #101f24; color: var(--ink); border-color: var(--line); }
+    body.tg-dark .search::placeholder { color: var(--muted); }
+    body.tg-dark .chip { background: #12252a; }
+    body.tg-dark .chip.is-active { background: var(--aqua); border-color: var(--aqua); color: #07211f; }
+    body.tg-dark .price-item__value,
+    body.tg-dark .price-item--opt .price-item__caption { color: #5eead4; }
+    body.tg-dark .card__specs { color: var(--muted); }
+    body.tg-dark .card:hover { border-color: var(--line-strong); }
+    body.tg-dark .btn--ghost:hover,
+    body.tg-dark .share__btn:hover,
+    body.tg-dark .gallery__zoom:hover { background: #1d3238; }
+    body.tg-dark .gallery__zoom,
+    body.tg-dark .share__btn { background: rgba(16, 31, 36, .92); color: var(--ink); }
+    body.tg-dark .viewer img { background: var(--surface); }
+    body.tg-dark .toast { background: #12262b; color: var(--ink); }
+    body.tg-dark .modal__panel { background: var(--surface); }
+    body.tg-dark .card__title:hover { color: #5eead4; }
+  </style>
+</head>
+<body>
+  <!-- Шапка: тёмная вода, лого, контакты и заголовок -->
+  <header class="hero">
+    <div class="shell">
+      <div class="hero__top">
+        <a class="logo" href="tel:+79516943795" aria-label="САПСАПЫЧ — сапборды и снаряжение">
+          <span class="logo__mark">
+            <img id="brandLogo" src="data:image/png;base64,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" alt="САПСАПЫЧ">
+          </span>
+          <span class="logo__text">
+            <span class="logo__name">СапСапыч</span>
+            <span class="logo__subtitle brand__subtitle">сапборды и снаряжение</span>
+          </span>
+        </a>
+
+        <div class="hero__contacts">
+          <a class="phone-chip" href="tel:+79516943795" title="Позвонить">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.9v2.6a2 2 0 0 1-2.2 2 19.6 19.6 0 0 1-8.5-3 19.3 19.3 0 0 1-6-6A19.6 19.6 0 0 1 1.3 4a2 2 0 0 1 2-2.2h2.6a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L7 9.6a15.9 15.9 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.9 2.2z"/></svg>
+            +7 951 694-37-95
+          </a>
+          <a class="icon-btn" href="https://vk.ru/supsupich" target="_blank" rel="noopener" aria-label="ВКонтакте" title="ВКонтакте">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.16 18.5c-6.2 0-9.9-4.3-10.05-11.4h3.12c.1 5.2 2.45 7.4 4.3 7.85V7.1h2.94v4.4c1.8-.2 3.63-2.2 4.26-4.4h2.9a8.5 8.5 0 0 1-3.9 5.55 8.8 8.8 0 0 1 4.55 5.85h-3.2c-.6-1.9-2.26-3.4-4.6-3.6v3.6h-.32Z"/></svg>
+          </a>
+          <a class="icon-btn" href="https://t.me/supsupich" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 4.3 2.9 11.5c-1.1.4-1.1 1.1-.2 1.4l4.7 1.5 1.8 5.5c.2.6.4.8 1 .8.5 0 .7-.2 1-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3-14.2c.3-1.2-.4-1.7-1.3-1.2ZM9.3 14.2l8.6-5.4c.4-.3.8-.1.5.2l-7.2 6.5-.3 3-1.6-4.3Z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero__body">
+        <span class="hero__eyebrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M2 15c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2"/>
+            <path d="M2 9c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2"/>
+          </svg>
+          На рынке больше 7 лет
+        </span>
+        <h1 class="hero__title">Сап борды от лучшего<br><em>интернет-магазина РФ!</em></h1>
+        <p class="hero__lead">Почему выбирают нас?</p>
+
+        <div class="hero__facts">
+          <span class="fact">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.5 9.8l5.9-.8L12 3.6Z"/></svg>
+            Большое количество отзывов
+          </span>
+          <span class="fact">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
+            Огромный ассортимент
+          </span>
+          <span class="fact">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7h10.5v9H2.5z"/><path d="M13 10h4.2l3.3 3.2V16H13z"/><circle cx="6.5" cy="18" r="1.9"/><circle cx="17" cy="18" r="1.9"/></svg>
+            Доставка – по всей РФ
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <svg class="hero__waves" viewBox="0 0 1440 74" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 40c120 26 240 26 360 6s240-32 360-12 240 34 360 22 240-30 360-30v48H0Z" fill="#f6f1e8"/>
+    </svg>
+  </header>
+
+  <!-- Панель фильтров: склады, поиск, категории -->
+  <div class="filters">
+    <div class="shell">
+      <div class="filters__card">
+        <div class="filters__row">
+          <div class="warehouses" id="warehouses">
+          <? for (var wi = 0; wi < warehouses.length; wi++) { var wItem = warehouses[wi]; ?>
+            <a class="wh<?= wItem.key === warehouse ? ' is-active' : '' ?>" data-wh="<?= wItem.key ?>" href="<?= wItem.url ?>">
+              <span class="wh__city"><?= wItem.title ?></span>
+              <span class="wh__kind">склад</span>
+            </a>
+          <? } ?>
+          </div>
+
+          <label class="searchbox">
+            <svg class="searchbox__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+              <path d="M21 21l-4.3-4.3"/><circle cx="11" cy="11" r="6.4"/>
+            </svg>
+            <input id="search" class="search" type="search" placeholder="Название или артикул" aria-label="Поиск по названию или артикулу" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="chips" id="chips">
+          <button class="chip is-active" type="button" data-cat="all">Все</button>
+          <? for (var ci = 0; ci < categories.length; ci++) { ?>
+          <button class="chip" type="button" data-cat="<?= categories[ci] ?>"><?= categories[ci] ?></button>
+          <? } ?>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="shell content">
+    <div class="meta">
+      <span class="meta__count" id="counter"></span>
+    </div>
+
+    <div class="loader" id="loader" role="status" aria-live="polite">
+      <svg class="loader__paddle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14.8 9.2 5.4 18.6"/><path d="M16.9 3.1a3.8 3.8 0 0 1 4 4c-.3 2.5-2.6 4.4-5 4.7l-3.7-3.7c.3-2.4 2.2-4.7 4.7-5Z"/>
+        <path d="M9.4 15.6c-2.4.3-4.3 2.2-4.7 4.7 2.5-.3 4.4-2.2 4.7-4.7Z"/>
+      </svg>
+      <div class="loader__text">Собираем доски с двух складов…</div>
+      <div class="loader__track"><div class="loader__fill" id="loaderFill"></div></div>
+      <div class="loader__percent" id="loaderPercent">0%</div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+    <div class="state is-hidden" id="state"></div>
+  </main>
+
+  <footer class="foot">
+    <div class="shell foot__inner">
+      <span class="foot__brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 16c2.6 0 2.6 2 5.2 2s2.6-2 5.2-2 2.6 2 5.2 2 2.6-2 5.2-2"/>
+          <path d="M7 12c1.4-4 4-6 8-6h2"/>
+        </svg>
+        СапСапыч
+      </span>
+      <div class="foot__links">
+        <a class="icon-btn" href="tel:+79516943795" aria-label="Позвонить" title="+7 951 694-37-95">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.9v2.6a2 2 0 0 1-2.2 2 19.6 19.6 0 0 1-8.5-3 19.3 19.3 0 0 1-6-6A19.6 19.6 0 0 1 1.3 4a2 2 0 0 1 2-2.2h2.6a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L7 9.6a15.9 15.9 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.9 2.2z"/></svg>
+        </a>
+        <a class="icon-btn" href="https://vk.ru/supsupich" target="_blank" rel="noopener" aria-label="ВКонтакте" title="ВКонтакте">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.16 18.5c-6.2 0-9.9-4.3-10.05-11.4h3.12c.1 5.2 2.45 7.4 4.3 7.85V7.1h2.94v4.4c1.8-.2 3.63-2.2 4.26-4.4h2.9a8.5 8.5 0 0 1-3.9 5.55 8.8 8.8 0 0 1 4.55 5.85h-3.2c-.6-1.9-2.26-3.4-4.6-3.6v3.6h-.32Z"/></svg>
+        </a>
+        <a class="icon-btn" href="https://t.me/supsupich" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 4.3 2.9 11.5c-1.1.4-1.1 1.1-.2 1.4l4.7 1.5 1.8 5.5c.2.6.4.8 1 .8.5 0 .7-.2 1-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3-14.2c.3-1.2-.4-1.7-1.3-1.2ZM9.3 14.2l8.6-5.4c.4-.3.8-.1.5.2l-7.2 6.5-.3 3-1.6-4.3Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Карточка товара -->
+  <div class="modal is-hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal__backdrop" data-close="1"></div>
+    <div class="modal__panel" tabindex="-1">
+      <button class="modal__close" type="button" data-close="1" aria-label="Закрыть">&#215;</button>
+
+      <!-- Галерея: большая сцена, стрелки, счётчик и лента миниатюр -->
+      <section class="gallery" aria-label="Фотографии товара">
+        <div class="gallery__stage" id="modalMedia">
+          <div class="ph" id="modalPh"></div>
+          <img id="modalImage" alt="" data-zoom="1">
+
+          <button class="gallery__nav gallery__nav--prev is-hidden" type="button" id="galleryPrev" aria-label="Предыдущее фото">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <button class="gallery__nav gallery__nav--next is-hidden" type="button" id="galleryNext" aria-label="Следующее фото">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <span class="gallery__counter is-hidden" id="galleryCounter"></span>
+
+          <button class="gallery__zoom" type="button" id="modalZoom">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="M21 21l-4.3-4.3"/><path d="M11 8.6v4.8M8.6 11h4.8"/></svg>
+            Во весь экран
+          </button>
+        </div>
+
+        <div class="gallery__thumbs is-hidden" id="galleryThumbs"></div>
+      </section>
+
+      <!-- Информация о товаре -->
+      <section class="sheet">
+        <div class="sheet__head">
+          <span class="modal__tag" id="modalTag"></span>
+          <h2 class="modal__title" id="modalTitle"></h2>
+          <div class="sheet__meta">
+            <span class="modal__code" id="modalCode"></span>
+            <span class="modal__badge is-hidden" id="modalBadge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3Z"/><path d="m3 12.5 9 4.5 9-4.5"/></svg>
+              Двухслойный
+            </span>
+          </div>
+        </div>
+
+        <!-- Цены в одну строку: за 1 штуку слева, оптовая справа, подписи под числами.
+             Наличие — под ценами, за разделительной линией -->
+        <div class="prices">
+          <div class="prices__row">
+            <div class="price-item">
+              <span class="price" id="modalPrice"></span>
+              <span class="price-item__caption">за 1 шт.</span>
+            </div>
+            <div class="price-item price-item--opt is-hidden" id="modalPriceOpt">
+              <span class="price-item__value" id="modalPrice5"></span>
+              <span class="price-item__caption" id="modalPriceOptCaption"></span>
+            </div>
+          </div>
+          <div class="prices__stock">
+            <span class="stock" id="modalStock"></span>
+          </div>
+        </div>
+
+        <div class="sheet__block">
+          <h3 class="sheet__heading">Характеристики</h3>
+          <div class="specs" id="modalSpecs"></div>
+        </div>
+
+        <div class="sheet__prose" id="modalProse"></div>
+
+        <div class="sheet__actions">
+          <!-- «Поделиться»: ссылка ведёт на этот же товар (?w=склад&product=артикул) -->
+          <div class="share" id="modalShare">
+            <span class="share__label">Поделиться</span>
+            <div class="share__list">
+              <a class="share__btn" id="shareVk" target="_blank" rel="noopener" aria-label="Поделиться во ВКонтакте" title="ВКонтакте"></a>
+              <a class="share__btn" id="shareTg" target="_blank" rel="noopener" aria-label="Отправить в Telegram" title="Telegram"></a>
+              <a class="share__btn" id="shareWa" target="_blank" rel="noopener" aria-label="Отправить в WhatsApp" title="WhatsApp"></a>
+              <a class="share__btn" id="shareMax" target="_blank" rel="noopener" aria-label="Отправить в MAX" title="MAX"></a>
+              <button class="share__btn share__btn--copy" id="shareCopy" type="button" aria-label="Скопировать ссылку" title="Скопировать ссылку">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1.5 1.5"/>
+                  <path d="M14 10.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1.5-1.5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="modalContactSlot"></div>
+          <button class="btn btn--ghost" type="button" data-close="1">Закрыть</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Фото в полный размер -->
+  <div class="viewer is-hidden" id="viewer">
+    <button class="viewer__close" type="button" id="viewerClose" aria-label="Закрыть просмотр">&#215;</button>
+
+    <button class="viewer__nav viewer__nav--prev is-hidden" type="button" id="viewerPrev" aria-label="Предыдущее фото">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="viewer__nav viewer__nav--next is-hidden" type="button" id="viewerNext" aria-label="Следующее фото">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+
+    <img id="viewerImage" alt="">
+    <span class="viewer__counter is-hidden" id="viewerCounter"></span>
+    <div class="viewer__hint">Клик по фону — закрыть, клик по фото — 100%</div>
+  </div>
+
+  <!-- Короткое всплывающее сообщение: «Ссылка скопирована» и т. п. -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+
+  <script>
+
+  (function () {
+    'use strict';
+
+    var VK_LINK = 'https://vk.ru/supsupich';
+
+    // Данные каталога кэшируются в браузере: повторный заход в течение этого времени
+    // открывается мгновенно, без обращения к Google. Поставьте 0 — всегда запрашивать заново.
+    // v5: в адресах фото появилась версия файла (?v=), старый кэш данных не подходит
+    // v6: у товаров появились характеристики отопителей (материал, тип, выходы, мощность,
+    //     питание) — данные, сохранённые до обновления, показывали бы карточку без них
+    var CACHE_KEY = 'sup-catalog:v6';
+    var CACHE_TTL_MS = 3 * 60 * 1000;
+
+    // Сколько картинок запрашивать у сервера за один вызов
+    // (должно совпадать с IMAGE_BATCH_LIMIT в Code.gs)
+    var IMAGE_BATCH = 6;
+
+    // Сколько вызовов сервера за картинками держать одновременно
+    var IMAGE_PARALLEL = 2;
+
+    // Сколько ждать прямую ссылку на фото, прежде чем просить сервер (мс)
+    var IMAGE_TIMEOUT_MS = 12000;
+
+    // Сколько раз пробовать добыть одну картинку через сервер
+    var IMAGE_MAX_TRIES = 3;
+
+    // Размеры фото. Google отдаёт картинку любого размера из одной и той же ссылки,
+    // а «-rj» перекодирует тяжёлый PNG в лёгкий JPEG: было ~2 МБ, стало ~90 КБ.
+    // Раньше в плитку подставлялись ссылки по 1,8–2 МБ: браузер захлёбывался,
+    // часть фото не грузилась вообще даже через 20 минут.
+    var THUMB_SIZE = 'w400-rj';    // плитка каталога (~30–50 КБ)
+    var LARGE_SIZE = 'w800-rj';    // карточка товара и просмотр на весь экран (~100–130 КБ)
+
+    // Короткие ключи категорий для ссылок: ?cat=sup, ?cat=kayak, ?cat=acc.
+    // Латинские, чтобы ссылка оставалась читаемой — русские буквы превращаются
+    // в %D0%A1%D0%B0%D0%BF…, такое и скопировать неудобно.
+    var CATEGORY_BY_KEY = {
+      sup: 'Сапборды', saps: 'Сапборды', boards: 'Сапборды',
+      kata: 'Катамараны', catamaran: 'Катамараны', katamarans: 'Катамараны',
+      kayak: 'Каяки', kayaks: 'Каяки',
+      acc: 'Аксессуары', accessories: 'Аксессуары',
+      // отопители есть на обоих складах, в ссылках нужен свой короткий ключ
+      heater: 'Автономные отопители', heaters: 'Автономные отопители',
+      sail: 'Паруса', sails: 'Паруса'
+    };
+    var KEY_BY_CATEGORY = {
+      'Сапборды': 'sup', 'Катамараны': 'kata', 'Каяки': 'kayak', 'Аксессуары': 'acc',
+      'Автономные отопители': 'heater', 'Паруса': 'sail'
+    };
+
+    // Мини-приложение Telegram: по этим двум значениям собирается прямая ссылка
+    // вида https://t.me/SupSupich_app/catalog?startapp=vl_9277 — она открывает
+    // каталог сразу на нужном складе и товаре, без экрана «Открыть ссылку?».
+    var BOT_USERNAME = 'SupSupich_app';
+    var MINI_APP_NAME = 'catalog';
+
+    var grid = document.getElementById('grid');
+    var stateBox = document.getElementById('state');
+    var counter = document.getElementById('counter');
+    var searchInput = document.getElementById('search');
+    var chips = document.getElementById('chips');
+    var warehousesBox = document.getElementById('warehouses');
+
+    // Склад приходит с сервера: он читает параметр ?w= из адреса страницы
+    var WAREHOUSE = '<?= warehouse ?>';
+    var WAREHOUSE_TITLE = '<?= warehouseTitle ?>';
+    // Абсолютный адрес приложения: внутри фрейма Apps Script относительные ссылки не работают
+    var BASE_URL = '<?= baseUrl ?>';
+    // Адрес, по которому живут данные (?api=…). На Apps Script это тот же адрес,
+    // в статической сборке для GitHub — адрес скрипта с данными.
+    var API_URL = '<?= apiUrl ?>' || BASE_URL;
+
+    // Страница отдаётся напрямую (ContentService), поэтому google.script.run нет:
+    // данные забираем JSONP-запросом к тому же приложению (тег script обходит CORS).
+    var apiCounter = 0;
+    function apiCall(name, params, onOk, onFail) {
+      var callback = '__api' + (++apiCounter);
+      var query = ['api=' + encodeURIComponent(name), 'cb=' + callback];
+      var source = params || {};
+      Object.keys(source).forEach(function (key) {
+        var value = source[key];
+        if (value === undefined || value === null) return;
+        query.push(encodeURIComponent(key) + '=' + encodeURIComponent(value));
+      });
+
+      var script = document.createElement('script');
+      var finished = false;
+
+      function cleanup() {
+        if (script.parentNode) script.parentNode.removeChild(script);
+        try { delete window[callback]; } catch (e) { window[callback] = undefined; }
+      }
+
+      window[callback] = function (data) {
+        finished = true;
+        cleanup();
+        if (onOk) onOk(data);
+      };
+
+      script.onerror = function () {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        if (onFail) onFail(new Error('не удалось связаться с сервером'));
+      };
+
+      var separator = API_URL.indexOf('?') === -1 ? '?' : '&';
+      script.src = API_URL + separator + query.join('&');
+      document.head.appendChild(script);
+
+      window.setTimeout(function () {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        if (onFail) onFail(new Error('сервер не ответил вовремя'));
+      }, 30000);
+    }
+
+    // Переключение склада без перезагрузки страницы: данные запрашиваются заново,
+    // поэтому переход не зависит от особенностей фрейма Apps Script.
+    function switchWarehouse(key) {
+      if (!key || key === WAREHOUSE) return;
+
+      WAREHOUSE = key;
+      var titles = { bl: 'Балашиха', vl: 'Владивосток' };
+      WAREHOUSE_TITLE = titles[key] || key;
+
+      // Сбрасываем состояние каталога и кэш картинок прошлого склада
+      ALL = [];
+      category = 'all';
+      currentProduct = null;
+      imageCache = {};
+      requestedKeys = {};
+      pendingKeys = [];
+      retryKeys = [];
+      batchRunning = 0;
+      if (retryTimer) { window.clearTimeout(retryTimer); retryTimer = 0; }
+      try { closeModal(true); } catch (e) { /* карточка не открыта */ }
+
+      syncWarehouses();
+      refreshProducts(false);
+      updateUrlState();
+    }
+
+    // Клик по вкладке склада: переключаем на месте, без перехода по ссылке
+    if (warehousesBox) {
+      warehousesBox.addEventListener('click', function (event) {
+        var link = event.target && event.target.closest ? event.target.closest('.wh') : null;
+        if (!link) return;
+        var key = link.getAttribute('data-wh');
+        if (!key) return;
+        event.preventDefault();          // не уходим по href — остаёмся на странице
+        switchWarehouse(key);
+      });
+    }
+
+    // Подсвечивает активный склад и пишет его в подзаголовок.
+    // Адреса ссылок уже пришли с сервера готовыми — здесь их не пересобираем.
+    function syncWarehouses() {
+      if (warehousesBox) {
+        var links = warehousesBox.querySelectorAll('.wh');
+        for (var i = 0; i < links.length; i++) {
+          var isActive = links[i].getAttribute('data-wh') === WAREHOUSE;
+          if (isActive) links[i].classList.add('is-active');
+          else links[i].classList.remove('is-active');
+        }
+      }
+      var subtitle = document.querySelector('.brand__subtitle');
+      if (subtitle && WAREHOUSE_TITLE) {
+        subtitle.textContent = WAREHOUSE_TITLE + ' · наличие и цены';
+      }
+    }
+
+    // Кнопки категорий собираются по фактическим категориям этого склада
+    function buildChips() {
+      if (!chips) return;
+      var order = ['Сапборды', 'Катамараны', 'Каяки', 'Аксессуары'];
+      var seen = {};
+      ALL.forEach(function (item) {
+        var name = String(item.category || '').trim();
+        if (!name) return;
+        seen[name] = true;
+        if (order.indexOf(name) === -1) order.push(name);
+      });
+
+      // Если выбранной категории в этом складе нет — возвращаемся ко всем товарам
+      if (category !== 'all' && !seen[category]) category = 'all';
+
+      var html = '<button class="chip' + (category === 'all' ? ' is-active' : '') +
+        '" type="button" data-cat="all">Все</button>';
+      for (var i = 0; i < order.length; i++) {
+        var name = order[i];
+        if (!seen[name]) continue;   // категории, которой на этом складе нет, не показываем
+        html += '<button class="chip' + (category === name ? ' is-active' : '') +
+          '" type="button" data-cat="' + esc(name) + '">' + esc(name) + '</button>';
+      }
+      chips.innerHTML = html;
+      updateChipsHint();   // список мог стать шире экрана — включаем подсказку прокрутки
+    }
+    var loader = document.getElementById('loader');
+    var loaderFill = document.getElementById('loaderFill');
+    var loaderPercent = document.getElementById('loaderPercent');
+
+    var modal = document.getElementById('modal');
+    var modalMedia = document.getElementById('modalMedia');
+    var modalImage = document.getElementById('modalImage');
+    var modalPh = document.getElementById('modalPh');
+    var modalTag = document.getElementById('modalTag');
+    var modalTitle = document.getElementById('modalTitle');
+    var modalCode = document.getElementById('modalCode');
+    var modalBadge = document.getElementById('modalBadge');
+    var modalPrice = document.getElementById('modalPrice');
+    var modalStock = document.getElementById('modalStock');
+    var modalPriceOpt = document.getElementById('modalPriceOpt');
+    var modalPriceOptCaption = document.getElementById('modalPriceOptCaption');
+    var modalPrice5 = document.getElementById('modalPrice5');
+    var modalSpecs = document.getElementById('modalSpecs');
+    var modalProse = document.getElementById('modalProse');
+
+    // «Поделиться» и всплывающее сообщение
+    var shareVk = document.getElementById('shareVk');
+    var shareTg = document.getElementById('shareTg');
+    var shareWa = document.getElementById('shareWa');
+    var shareMax = document.getElementById('shareMax');
+    var shareCopy = document.getElementById('shareCopy');
+    var toast = document.getElementById('toast');
+    var toastTimer = 0;
+    var modalZoom = document.getElementById('modalZoom');
+    var modalClose = modal.querySelector('.modal__close');
+    var modalPanel = modal.querySelector('.modal__panel');
+
+    // Галерея: одна сцена и лента миниатюр, если фото больше одного
+    var galleryThumbs = document.getElementById('galleryThumbs');
+    var galleryPrev = document.getElementById('galleryPrev');
+    var galleryNext = document.getElementById('galleryNext');
+    var galleryCounter = document.getElementById('galleryCounter');
+    var galleryImages = [];   // ссылки на фото текущего товара
+    var galleryIndex = 0;
+
+    var viewer = document.getElementById('viewer');
+    var viewerImage = document.getElementById('viewerImage');
+    var viewerClose = document.getElementById('viewerClose');
+    var viewerPrev = document.getElementById('viewerPrev');
+    var viewerNext = document.getElementById('viewerNext');
+    var viewerCounter = document.getElementById('viewerCounter');
+    var lastFocused = null;   // куда вернуть фокус после закрытия карточки товара
+
+    /* ------------------- Telegram Mini App ------------------- */
+
+    // Внутри Telegram подключаемся к SDK: тёмная тема по настройкам клиента,
+    // системная кнопка «Назад» вместо закрытия приложения, стабильная высота
+    // вьюпорта и запрет свайпа вниз (иначе скролл карточки закрывает витрину).
+    // В обычном браузере tgApp остаётся null и ни один вызов не выполняется.
+    //
+    // Сам скрипт SDK подключён с async: telegram.org в России бывает недоступен,
+    // и блокирующий тег держал страницу белой, пока запрос не отвалится. Поэтому
+    // присоединяемся не «на старте», а как только SDK появился (проверяем сразу,
+    // затем коротко опрашиваем и слушаем load).
+    var tgApp = null;
+    var tgBound = false;
+
+    function tgIsDark() {
+      if (!tgApp) return false;
+      var scheme = tgApp.colorScheme || (tgApp.themeParams && tgApp.themeParams.color_scheme);
+      return scheme === 'dark';
+    }
+
+    // Перекрашиваем витрину под тему клиента и сообщаем Telegram цвет шапки
+    function tgTheme() {
+      if (!tgApp) return;
+      var dark = tgIsDark();
+      document.body.classList.toggle('tg-dark', dark);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', dark ? '#0e1b1f' : '#0a3f4a');
+      try {
+        if (tgApp.setHeaderColor) tgApp.setHeaderColor(dark ? '#0e1b1f' : '#0a3f4a');
+        if (tgApp.setBackgroundColor) tgApp.setBackgroundColor(dark ? '#0e1b1f' : '#f6f1e8');
+      } catch (e) { /* старые версии клиента не знают этих методов */ }
+    }
+
+    // Высоту вьюпорта Telegram отдаёт в пикселях: без неё страница прыгает
+    function tgHeight() {
+      if (!tgApp) return;
+      var h = tgApp.viewportStableHeight || tgApp.viewportHeight;
+      if (h) document.documentElement.style.setProperty('--tg-vh', h + 'px');
+    }
+
+    // Системная «Назад» нужна, только когда открыта карточка или просмотр фото
+    function tgBack() {
+      if (!tgApp || !tgApp.BackButton) return;
+      var open = !modal.classList.contains('is-hidden') || !viewer.classList.contains('is-hidden');
+      try {
+        if (open) tgApp.BackButton.show();
+        else tgApp.BackButton.hide();
+      } catch (e) { /* метод есть не во всех версиях */ }
+    }
+
+    // Параметр ссылки, с которой открыли мини-приложение (t.me/…?startapp=vl_9277).
+    // Берём из SDK, а если SDK не загрузился (telegram.org в РФ часто недоступен) —
+    // вычитываем прямо из адреса: Telegram кладёт данные в #tgWebAppData=…
+    function tgStartParamFromUrl() {
+      var address = String(window.location.href || '');
+
+      // 1) Данные мини-приложения: Telegram кладёт их в #tgWebAppData=…
+      if (address.indexOf('tgWebAppData') >= 0) {
+        var match = address.match(/[#&?]tgWebAppData=([^&]*)/);
+        if (match) {
+          var data;
+          try { data = decodeURIComponent(match[1]); } catch (e) { data = match[1]; }
+          var found = data.match(/(?:^|&)start_param=([^&]*)/);
+          if (found) {
+            var value = found[1];
+            try { value = decodeURIComponent(value); } catch (e) { /* как есть */ }
+            return value;
+          }
+        }
+      }
+
+      // 2) Отдельным параметром в hash: #…&tgWebAppStartParam=vl&tgWebAppVersion=…
+      var startParamHash = address.match(/[#&]tgWebAppStartParam=([^&]*)/);
+      if (startParamHash) {
+        var fromHash = startParamHash[1];
+        try { fromHash = decodeURIComponent(fromHash); } catch (e) { /* как есть */ }
+        if (fromHash) return fromHash;
+      }
+
+      // 3) Параметр могли дописать прямо в адрес: ?startapp=vl или #startapp=vl
+      var direct = address.match(/[?&#]startapp=([^&]*)/);
+      if (direct) {
+        var raw = direct[1];
+        try { raw = decodeURIComponent(raw); } catch (e) { /* как есть */ }
+        return raw;
+      }
+
+      return '';
+    }
+
+    function tgStartParam() {
+      if (tgApp) {
+        try {
+          var fromSdk = (tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param) || '';
+          if (fromSdk) return String(fromSdk);
+        } catch (e) { /* SDK без initData — пойдём через адрес */ }
+      }
+      return tgStartParamFromUrl();
+    }
+
+    // Одна попытка подключиться к SDK. true — уже подключены (или только что).
+    function tgAttach() {      if (tgBound) return true;
+      tgApp = (window.Telegram && window.Telegram.WebApp) || null;
+      if (!tgApp) return false;
+      tgBound = true;
+
+      try {
+        tgApp.ready();
+        tgApp.expand();
+        if (tgApp.disableVerticalSwipes) tgApp.disableVerticalSwipes();
+      } catch (e) { /* SDK не инициализировался — работаем как обычный сайт */ }
+
+      tgTheme();
+      tgHeight();
+
+      if (tgApp.onEvent) {
+        tgApp.onEvent('themeChanged', tgTheme);
+        tgApp.onEvent('viewportChanged', tgHeight);
+      }
+
+      if (tgApp.BackButton && tgApp.BackButton.onClick) {
+        tgApp.BackButton.onClick(function () {
+          if (!viewer.classList.contains('is-hidden')) closeViewer();
+          else if (!modal.classList.contains('is-hidden')) closeModal(false);
+          tgBack();
+        });
+      }
+
+      tgBack();
+      applyStartParam();   // ссылка вида t.me/…/catalog?startapp=vl_9277
+      return true;
+    }
+
+    if (!tgAttach()) {
+      // SDK грузится в фоне: пробуем сразу, затем 20 раз по 250 мс и на событие load
+      var tgTries = 0;
+      var tgTimer = window.setInterval(function () {
+        if (tgAttach() || ++tgTries > 20) window.clearInterval(tgTimer);
+      }, 250);
+      window.addEventListener('load', tgAttach);
+    }
+
+    // Ждёт появления SDK не дольше timeoutMs и только потом вызывает callback.
+    // Нужно на старте: без SDK неизвестен start_param, и первый запрос данных ушёл бы
+    // за складом по умолчанию, а человек увидел бы не тот склад.
+    function tgWaitForSdk(callback, timeoutMs) {
+      if (tgAttach()) { callback(); return; }
+
+      var waited = 0;
+      var step = 100;
+      var limit = timeoutMs || 1200;
+      var timer = window.setInterval(function () {
+        waited += step;
+        if (tgAttach() || waited >= limit) {
+          window.clearInterval(timer);
+          callback();
+        }
+      }, step);
+    }
+
+    // Открыты ли мы внутри Telegram. Клиент добавляет в адрес параметры tgWebAppData,
+    // поэтому ожидание SDK включаем только там — в обычном браузере оно не нужно
+    // и лишь оттягивало бы загрузку данных.
+    function tgLooksLikeTelegram() {
+      if (tgApp || (window.Telegram && window.Telegram.WebApp)) return true;
+      var address = String(window.location.href || '');
+      return address.indexOf('tgWebAppData') >= 0 || address.indexOf('tgWebAppStartParam') >= 0;
+    }
+
+    var ALL = [];             // товары из таблицы
+    var category = 'all';     // выбранная категория
+    var query = '';           // строка поиска
+    var currentProduct = null;
+    var pendingProductId = '';  // товар из ссылки, ждём загрузки данных
+    var booted = false;         // первая отрисовка состоялась
+
+    var imageCache = {};      // ключ картинки -> data:image/...;base64 (на время сессии)
+    var pendingKeys = [];     // ключи, которым нужен добор через сервер
+    var retryKeys = [];       // ключи, которые не отдались: попробуем ещё раз после паузы
+    var requestedKeys = {};   // ключ -> сколько раз уже просили сервер
+    var batchRunning = 0;     // сколько вызовов getImages сейчас в работе
+    var retryTimer = 0;       // таймер повторной попытки
+    var loaderTimer = null;      // отложенный рост шкалы до 62%
+    var loaderHideTimer = null;  // отложенное скрытие шкалы после 100%
+
+    /* ------------------------- шкала загрузки ------------------------- */
+
+    function setProgress(percent) {
+      var value = Math.max(0, Math.min(100, percent));
+      loaderFill.style.width = value + '%';
+      loaderPercent.textContent = Math.round(value) + '%';
+    }
+
+    function startLoader() {
+      // Новая загрузка отменяет отложенное скрытие шкалы от прошлой:
+      // иначе предыдущий «финиш» гасит шкалу, которую только что показали
+      if (loaderHideTimer) { window.clearTimeout(loaderHideTimer); loaderHideTimer = null; }
+      if (loaderTimer) { window.clearTimeout(loaderTimer); loaderTimer = null; }
+      loader.classList.remove('is-hidden');
+      stateBox.className = 'state is-hidden';
+      setProgress(12);
+      // Пока идёт запрос, плавно доводим шкалу до 62% — чтобы было видно движение
+      loaderTimer = window.setTimeout(function () { setProgress(62); }, 300);
+    }
+
+    function finishLoader() {
+      if (loaderTimer) { window.clearTimeout(loaderTimer); loaderTimer = null; }
+      setProgress(100);
+      if (loaderHideTimer) window.clearTimeout(loaderHideTimer);
+      loaderHideTimer = window.setTimeout(function () {
+        loader.classList.add('is-hidden');
+        loaderHideTimer = null;
+      }, 260);
+    }
+
+    /* --------------------------- утилиты --------------------------- */
+
+    // Экранирование данных из таблицы, чтобы они не сломали разметку
+    function esc(value) {
+      return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Числа из таблицы: целые — без копеек, дробные — с запятой (например, остаток 9,99)
+    function formatNumber(value) {
+      return (Number(value) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+    }
+
+    function money(value) {
+      var number = Number(value) || 0;
+      if (number <= 0) return 'Цена по запросу';
+      return formatNumber(number) + ' \u20BD';
+    }
+
+    // Оптовая цена из столбца «Цена от 20 шт.» (или «от 5 шт.» — название берём из таблицы).
+    // Пусто, если столбца нет или цена не заполнена.
+    function price5Text(product) {
+      var value = Number(product.price5) || 0;
+      if (value <= 0) return '';
+      var label = String(product.price5Title || '').replace(/\s+/g, ' ').trim();
+      if (!label) label = 'Оптовая цена';
+      return label + ': ' + money(value);
+    }
+
+    // Подпись под оптовой ценой: из «Цена от 20 шт.» получается «от 20 шт.»
+    function wholesaleCaption(title) {
+      var text = String(title || '').replace(/\s+/g, ' ').trim();
+      var match = text.match(/от\s*(\d+)/i);
+      if (match) return 'от ' + match[1] + ' шт.';
+      return 'оптом';
+    }
+
+    // Габариты из столбцов G/H/I — показываем только заполненные части
+    function sizeText(product) {
+      var parts = [product.length, product.width, product.thickness].filter(function (value) {
+        return Number(value) > 0;
+      });
+      if (!parts.length) return '';
+      return parts.map(formatNumber).join(' \u00D7 ') + ' см';
+    }
+
+    // Иконки характеристик: контур 24×24, цвет наследуется от текста
+    var SPEC_ICONS = {
+      size: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/><path d="M7 8v8M17 8v8"/><path d="M4 12l2.6-2.4M4 12l2.6 2.4M20 12l-2.6-2.4M20 12l-2.6 2.4"/></svg>',
+      pressure: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4.2-4.2"/><circle cx="12" cy="17" r="1.3" fill="currentColor" stroke="none"/></svg>',
+      weight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 20 8v8.5L12 21l-8-4.5V8l8-4.5Z"/><path d="M4 8l8 4.5 8-4.5"/><path d="M12 12.5V21"/></svg>',
+      load: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v9"/><path d="M8.4 9l3.6 3.6L15.6 9"/><path d="M4 16.5h16"/><path d="M7 20.5h10"/></svg>',
+      quality: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3Z"/><path d="m3 12.5 9 4.5 9-4.5"/><path d="m3 17.5 9 4.5 9-4.5"/></svg>',
+      brand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 8.5 3H21v12.5L15.5 21H3V8.5Z"/><circle cx="8" cy="8" r="1.3"/></svg>',
+
+      // Отопители: свои иконки — пластина, кожух с ручкой, решётка, пламя, вилка
+      material: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="10" rx="2.2"/><path d="M4 12h16"/></svg>',
+      heater: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="8.5" width="15" height="11" rx="2.5"/><path d="M9.5 8.5V6.5A1.5 1.5 0 0 1 11 5h2a1.5 1.5 0 0 1 1.5 1.5v2"/></svg>',
+      outlets: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="10" rx="2.5"/><path d="M8.2 7v10M12 7v10M15.8 7v10"/></svg>',
+      power: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a5.5 5.5 0 0 0 5.5-5.5c0-3.2-2-6.4-5.5-9.5-3.5 3.1-5.5 6.3-5.5 9.5A5.5 5.5 0 0 0 12 21Z"/><path d="M12 21a2.4 2.4 0 0 0 2.4-2.4c0-1.4-.9-2.8-2.4-4.2-1.5 1.4-2.4 2.8-2.4 4.2A2.4 2.4 0 0 0 12 21Z"/></svg>',
+      supply: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5V7M15 3.5V7"/><path d="M6.5 7h11v3.2a5.5 5.5 0 0 1-11 0V7Z"/><path d="M12 15.7v4.8"/></svg>'
+    };
+
+    // Числовые характеристики карточки товара: только заполненные поля.
+    // «Качество» показываем только у двухслойных — у однослойных это не характеристика выбора.
+    function specRows(product) {
+      var list = [];
+      var size = sizeText(product);
+      if (size) list.push({ icon: 'size', label: 'Размер', value: size });
+      if (Number(product.pressure) > 0) list.push({ icon: 'pressure', label: 'Давление', value: formatNumber(product.pressure) + ' PSI' });
+      if (Number(product.weight) > 0) list.push({ icon: 'weight', label: 'Вес упаковки', value: formatNumber(product.weight) + ' кг' });
+      if (Number(product.load) > 0) list.push({ icon: 'load', label: 'Максимальная нагрузка', value: formatNumber(product.load) + ' кг' });
+      var quality = String(product.quality || product.layers || '').trim();
+      if (/двухслой/i.test(quality)) list.push({ icon: 'quality', label: 'Качество', value: quality });
+
+      // Характеристики автономных отопителей — подписи как в шапке таблицы.
+      // У сапбордов этих столбцов нет, поэтому плитки не появляются.
+      if (product.material) list.push({ icon: 'material', label: 'Материал выхода', value: product.material });
+      if (product.heaterType) list.push({ icon: 'heater', label: 'Тип', value: product.heaterType });
+      if (Number(product.outlets) > 0) list.push({ icon: 'outlets', label: 'Количество выходов', value: formatNumber(product.outlets) });
+      if (Number(product.power) > 0) list.push({ icon: 'power', label: 'Мощность, кВт', value: formatNumber(product.power) });
+      if (product.supply) list.push({ icon: 'supply', label: 'Питание', value: product.supply });
+
+      if (product.brand) list.push({ icon: 'brand', label: 'Бренд', value: product.brand });
+      return list;
+    }
+
+    // Текстовые блоки под характеристиками: описание и комплектация
+    function proseRows(product) {
+      var list = [];
+      if (product.description) list.push({ label: 'Описание', value: product.description });
+      if (product.equipment) list.push({ label: 'Комплектация', value: product.equipment });
+      return list;
+    }
+
+    // Строки под названием в витрине: габариты и максимальная нагрузка
+    function cardSizeText(product) {
+      var size = sizeText(product);
+      return size ? 'Габариты: ' + size : '';
+    }
+
+    function cardLoadText(product) {
+      return Number(product.load) > 0 ? 'Максимальная нагрузка: ' + formatNumber(product.load) + ' кг' : '';
+    }
+
+    // Устойчивый цвет заглушки — свой для каждого товара
+    function hue(text) {
+      var h = 0;
+      for (var i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) % 360;
+      return h;
+    }
+
+    function placeholderStyle(seed) {
+      var h = hue(seed || '?');
+      return '--c1:hsl(' + h + ',62%,52%);--c2:hsl(' + ((h + 32) % 360) + ',72%,38%)';
+    }
+
+    function showState(html) {
+      grid.innerHTML = '';
+      counter.textContent = '';
+      stateBox.className = 'state';
+      stateBox.innerHTML = html;
+    }
+
+    function findProduct(id) {
+      if (!id) return null;
+      for (var i = 0; i < ALL.length; i++) {
+        if (ALL[i].code === id || ALL[i].imageKey === id) return ALL[i];
+      }
+      return null;
+    }
+
+    /* ------------------------- кэш браузера ------------------------- */
+
+    // Кэш браузера свой для каждого склада — иначе при переключении мелькал бы чужой каталог
+    function cacheKey() {
+      return CACHE_KEY + ':' + WAREHOUSE;
+    }
+
+    function readCache() {
+      try {
+        var raw = window.localStorage.getItem(cacheKey());
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        if (!parsed || !parsed.products || !parsed.products.length) return null;
+        return parsed;
+      } catch (e) {
+        return null;   // режим инкогнито или кэш запрещён — просто грузим с сервера
+      }
+    }
+
+    function writeCache(products) {
+      try {
+        window.localStorage.setItem(cacheKey(), JSON.stringify({ time: Date.now(), products: products }));
+      } catch (e) {
+        /* кэш переполнен или запрещён — не страшно */
+      }
+    }
+
+    /* ---------------- Кнопка «Связаться» с выбором мессенджера ---------------- */
+
+    // Стартовое сообщение — подставляется в Telegram и WhatsApp при переходе по ссылке
+    var GREETING = 'Здравствуйте, я хочу приобрести сапборд.';
+    var GREETING_PARAM = encodeURIComponent(GREETING);
+
+    // Ссылки для связи. Замените на свои.
+    // Telegram — личная ссылка-приглашение в диалог (её выдаёт само приложение).
+    // WhatsApp открывает диалог сразу с подставленным текстом.
+    // MAX: публичных ников для личных профилей нет — ссылка на чат это персональный
+    // токен, его выдаёт приложение: Настройки → «Пригласить друзей» → «Скопировать ссылку».
+    var CONTACTS = [
+      { id: 'telegram', title: 'Telegram', href: 'https://t.me/supsupich' },
+      { id: 'whatsapp', title: 'WhatsApp', href: 'https://wa.me/79516943795?text=' + GREETING_PARAM },
+      { id: 'max', title: 'Max', href: 'https://max.ru/u/f9LHodD0cOLhOawL6RIkpCW9eVyBQt8w04eDPsidLIRtWCBmE_RR4rXFov8' },
+      { id: 'vk', title: 'VK', href: 'https://vk.ru/supsupich' }
+    ];
+
+    // Telegram, WhatsApp и VK — официальные логотипы (набор simple-icons).
+    // Для MAX официального SVG в открытом доступе нет, поэтому буква M
+    // на фирменном градиенте мессенджера.
+    var CONTACT_ICONS = {
+      phone: '<svg viewBox="0 0 24 24" fill="#0f766e" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.2 1l-2.3 2.2z"/></svg>',
+      telegram: '<svg viewBox="0 0 24 24" fill="#26A5E4" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>',
+      whatsapp: '<svg viewBox="0 0 24 24" fill="#25D366" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>',
+      vk: '<svg viewBox="0 0 24 24" fill="#0077FF" aria-hidden="true"><path d="m9.489.004.729-.003h3.564l.73.003.914.01.433.007.418.011.403.014.388.016.374.021.36.025.345.03.333.033c1.74.196 2.933.616 3.833 1.516.9.9 1.32 2.092 1.516 3.833l.034.333.029.346.025.36.02.373.025.588.012.41.013.644.009.915.004.98-.001 3.313-.003.73-.01.914-.007.433-.011.418-.014.403-.016.388-.021.374-.025.36-.03.345-.033.333c-.196 1.74-.616 2.933-1.516 3.833-.9.9-2.092 1.32-3.833 1.516l-.333.034-.346.029-.36.025-.373.02-.588.025-.41.012-.644.013-.915.009-.98.004-3.313-.001-.73-.003-.914-.01-.433-.007-.418-.011-.403-.014-.388-.016-.374-.021-.36-.025-.345-.03-.333-.033c-1.74-.196-2.933-.616-3.833-1.516-.9-.9-1.32-2.092-1.516-3.833l-.034-.333-.029-.346-.025-.36-.02-.373-.025-.588-.012-.41-.013-.644-.009-.915-.004-.98.001-3.313.003-.73.01-.914.007-.433.011-.418.014-.403.016-.388.021-.374.025-.36.03-.345.033-.333c.196-1.74.616-2.933 1.516-3.833.9-.9 2.092-1.32 3.833-1.516l.333-.034.346-.029.36-.025.373-.02.588-.025.41-.012.644-.013.915-.009ZM6.79 7.3H4.05c.13 6.24 3.25 9.99 8.72 9.99h.31v-3.57c2.01.2 3.53 1.67 4.14 3.57h2.84c-.78-2.84-2.83-4.41-4.11-5.01 1.28-.74 3.08-2.54 3.51-4.98h-2.58c-.56 1.98-2.22 3.78-3.8 3.95V7.3H10.5v6.92c-1.6-.4-3.62-2.34-3.71-6.92Z"/></svg>',
+      max: '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+           '<defs><linearGradient id="maxBrand" x1="0" y1="0" x2="1" y2="1">' +
+           '<stop offset="0" stop-color="#00D4FF"/><stop offset=".5" stop-color="#7B68EE"/>' +
+           '<stop offset="1" stop-color="#8B00FF"/></linearGradient></defs>' +
+           '<rect width="24" height="24" rx="7" fill="url(#maxBrand)"/>' +
+           '<text x="12" y="16.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" ' +
+           'font-size="13" font-weight="700" fill="#ffffff">M</text></svg>'
+    };
+
+    // Иконки соцсетей в блоке «Поделиться» — те же, что в кнопке «Связаться».
+    // У MAX градиент залит по id, поэтому для второй копии иконки id свой.
+    (function fillShareIcons() {
+      var icons = {
+        shareVk: CONTACT_ICONS.vk,
+        shareTg: CONTACT_ICONS.telegram,
+        shareWa: CONTACT_ICONS.whatsapp,
+        shareMax: String(CONTACT_ICONS.max || '').replace(/maxBrand/g, 'maxBrandShare')
+      };
+
+      Object.keys(icons).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.innerHTML = icons[id] || '';
+      });
+    })();
+
+    // Разметка кнопки «Связаться» вместе с раскрывающимся списком
+    function contactHTML(extraClass) {
+      var items = CONTACTS.map(function (contact) {
+        return '<a class="contact-menu__item" href="' + esc(contact.href) + '" target="_blank" rel="noopener">' +
+                 '<span class="contact-menu__icon">' + (CONTACT_ICONS[contact.id] || '') + '</span>' +
+                 '<span>' + esc(contact.title) + '</span>' +
+               '</a>';
+      }).join('');
+
+      return '<div class="contact' + (extraClass ? ' ' + extraClass : '') + '">' +
+               '<button class="btn btn--vk contact__toggle" type="button" aria-haspopup="true" aria-expanded="false">' +
+                 'Связаться<span class="contact__caret"></span>' +
+               '</button>' +
+               '<div class="contact-menu" role="menu">' + items + '</div>' +
+             '</div>';
+    }
+
+    function closeContactMenus() {
+      Array.prototype.forEach.call(document.querySelectorAll('.contact.is-open'), function (wrap) {
+        wrap.classList.remove('is-open');
+        var card = wrap.closest('.card');
+        if (card) card.classList.remove('is-menu-open');   // вернуть карточку на обычный слой
+        var button = wrap.querySelector('.contact__toggle');
+        if (button) button.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    function toggleContactMenu(button) {
+      var wrap = button.closest('.contact');
+      if (!wrap) return;
+
+      var willOpen = !wrap.classList.contains('is-open');
+      closeContactMenus();   // открытым может быть только один список
+
+      wrap.classList.toggle('is-open', willOpen);
+      var card = wrap.closest('.card');
+      if (card) card.classList.toggle('is-menu-open', willOpen);   // поднять карточку над соседними
+      button.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    }
+
+    /* ---------------------- отрисовка карточек ---------------------- */
+
+    // Ссылка на фото нужного размера. Одна и та же ссылка Google отдаёт картинку
+    // в любом масштабе, поэтому «=s2048» в конце заменяем на нужный размер.
+    // У ссылок с Диска параметра размера нет — просто дописываем его.
+    function imageVariant(url, size) {
+      if (!url) return '';
+      var text = String(url);
+      if (/=[swh]\d+/.test(text)) return text.replace(/=[swh]\d+/, '=' + size);
+      if (text.indexOf('googleusercontent.com/d/') !== -1) return text + '=' + size;
+      return text;
+    }
+
+    // Что подставить в src плитки: уже добытая картинка, затем base64 из списка,
+    // затем лёгкая ссылка Google
+    function imageSrc(product) {
+      return imageCache[product.imageKey] || product.image || imageVariant(product.imageUrl, THUMB_SIZE);
+    }
+
+    // Крупный вариант для карточки товара — если фото уже добыли, берём его
+    function imageSrcLarge(product) {
+      return imageCache[product.imageKey] || product.image || imageVariant(product.imageUrl, LARGE_SIZE);
+    }
+
+    function cardHTML(product) {
+      var src = imageSrc(product);
+      var key = esc(product.imageKey);
+      // Фото грузим не сразу, а когда карточка появляется на экране (data-src).
+      // Так браузер не запрашивает сто картинок разом и не упирается в лимиты Google.
+      var img = src
+        ? '<img data-src="' + esc(src) + '" alt="' + esc(product.name) + '" decoding="async" data-key="' + key + '">'
+        : '';
+      var code = product.code ? '<span class="card__code">Артикул: ' + esc(product.code) + '</span>' : '';
+      // Наличие стоит сразу под артикулом — это первое, что смотрят после названия
+      var stockText = product.stock
+        ? 'В наличии · ' + esc(formatNumber(product.stock)) + ' шт.'
+        : 'Нет в наличии';
+      var stock = '<div class="stock' + (product.stock ? '' : ' is-out') + '">' + stockText + '</div>';
+      var specsText = cardSizeText(product);
+      var specs = '<div class="card__specs' + (specsText ? '' : ' is-hidden') + '">' + esc(specsText) + '</div>';
+      var loadText = cardLoadText(product);
+      var load = '<div class="card__load' + (loadText ? '' : ' is-hidden') + '">' + esc(loadText) + '</div>';
+      // Значок качества: только для двухслойных, ставим напротив артикула
+      var twoLayer = /двухслой/i.test(product.quality || '');
+      var badge = '<span class="card__badge' + (twoLayer ? '' : ' is-hidden') + '">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M12 3 3 7.5l9 4.5 9-4.5L12 3Z"/><path d="m3 12.5 9 4.5 9-4.5"/></svg>' +
+        'Двухслойный</span>';
+      var meta = '<div class="card__meta">' + code + badge + '</div>';
+
+      // Цены как в карточке товара: за 1 штуку слева, опт справа, подписи под числами.
+      // Наличие — под ценами, за разделительной линией
+      var optPrice = Number(product.price5) || 0;
+      // В плитке цена не переносится, поэтому «Цена по запросу» сокращаем
+      var retailText = (Number(product.price) || 0) > 0 ? money(product.price) : 'По запросу';
+      var prices = '<div class="card__prices">' +
+        '<div class="card__prices-row">' +
+          '<div class="price-item">' +
+            '<span class="price">' + retailText + '</span>' +
+            '<span class="price-item__caption">за 1 шт.</span>' +
+          '</div>' +
+          (optPrice > 0
+            ? '<div class="price-item price-item--opt">' +
+                '<span class="price-item__value">' + money(optPrice) + '</span>' +
+                '<span class="price-item__caption">' + esc(wholesaleCaption(product.price5Title)) + '</span>' +
+              '</div>'
+            : '') +
+        '</div>' +
+        '<div class="card__prices-stock">' + stock + '</div>' +
+      '</div>';
+
+      return '' +
+        '<article class="card">' +
+          '<div class="card__media" data-open="' + key + '">' +
+            '<div class="ph" style="' + placeholderStyle(product.imageKey) + '">' +
+              esc((product.name || '?').trim().charAt(0).toUpperCase()) +
+            '</div>' +
+            img +
+            '<span class="tag">' + esc(product.category) + '</span>' +
+          '</div>' +
+          '<div class="card__body">' +
+            '<h2 class="card__title" data-open="' + key + '" title="' + esc(product.name) + '">' + esc(product.name) + '</h2>' +
+            meta +
+            specs +
+            load +
+            prices +
+            '<div class="card__actions">' +
+              '<button class="btn btn--ghost" type="button" data-open="' + key + '">Подробнее</button>' +
+              contactHTML('') +
+            '</div>' +
+          '</div>' +
+        '</article>';
+    }
+
+    // Подсвечивает кнопку выбранной категории и подсказывает, что список прокручивается
+    function syncChips() {
+      var active = null;
+      Array.prototype.forEach.call(chips.querySelectorAll('.chip'), function (item) {
+        var isActive = (item.getAttribute('data-cat') || 'all') === category;
+        item.classList.toggle('is-active', isActive);
+        if (isActive) active = item;
+      });
+      if (active) scrollChipIntoView(active);
+      updateChipsHint();
+    }
+
+    // Активная категория должна быть видна, даже если список чипов уехал вправо
+    function scrollChipIntoView(chip) {
+      var left = chip.offsetLeft;
+      var right = left + chip.offsetWidth;
+      var viewLeft = chips.scrollLeft;
+      var viewRight = viewLeft + chips.clientWidth;
+      if (left < viewLeft + 8) chips.scrollLeft = Math.max(0, left - 12);
+      else if (right > viewRight - 8) chips.scrollLeft = right - chips.clientWidth + 12;
+    }
+
+    // Затемнение у правого края, пока список категорий не долистан до конца
+    function updateChipsHint() {
+      var scrollable = chips.scrollWidth - chips.clientWidth > 2;
+      var atEnd = chips.scrollLeft + chips.clientWidth >= chips.scrollWidth - 2;
+      chips.classList.toggle('is-scrollable', scrollable);
+      chips.classList.toggle('is-end', atEnd);
+    }
+
+    // Переключение категории: обновляем список, подсветку и адрес страницы
+    function setCategory(value) {
+      category = value || 'all';
+      syncChips();
+      render();
+      updateUrlState();
+    }
+
+    function render() {
+      var needle = query.trim().toLowerCase();
+
+      var list = ALL.filter(function (product) {
+        var byCategory = category === 'all' || product.category === category;
+        if (!byCategory) return false;
+        if (!needle) return true;
+
+        var haystack = [product.name, product.code, product.description].join(' ').toLowerCase();
+        return haystack.indexOf(needle) !== -1;
+      });
+
+      if (!ALL.length) {
+        showState('Товары временно отсутствуют');
+        return;
+      }
+
+      if (!list.length) {
+        showState('По вашему запросу ничего не найдено');
+        return;
+      }
+
+      stateBox.className = 'state is-hidden';
+      stateBox.innerHTML = '';
+      grid.innerHTML = list.map(cardHTML).join('');
+      counter.textContent = 'Показано: ' + list.length + ' из ' + ALL.length;
+      observeImages(grid);   // фото подгружаем по мере появления карточек на экране
+    }
+
+    /* ----------------------- карточка товара ----------------------- */
+
+    // Фото товара для галереи. Основное — крупная ссылка; если её нет, берём снимок из ячейки.
+    // Список: миниатюры, стрелки и счётчик появляются, когда фото больше одного.
+    function productImages(product) {
+      var list = [];
+      var primary = imageSrcLarge(product);
+      if (primary) list.push(primary);
+      if (!list.length) {
+        var fallback = imageVariant(product.imageSheetUrl, LARGE_SIZE);
+        if (fallback) list.push(fallback);
+      }
+      return list;
+    }
+
+    function fillGallery(product) {
+      galleryImages = productImages(product);
+      galleryIndex = 0;
+
+      var many = galleryImages.length > 1;
+      galleryPrev.classList.toggle('is-hidden', !many);
+      galleryNext.classList.toggle('is-hidden', !many);
+
+      if (many) {
+        galleryThumbs.innerHTML = galleryImages.map(function (src, i) {
+          return '<button class="thumb' + (i === 0 ? ' is-active' : '') + '" type="button" data-index="' + i +
+                 '" aria-label="Фото ' + (i + 1) + ' из ' + galleryImages.length + '"><img src="' + esc(src) + '" alt=""></button>';
+        }).join('');
+        galleryThumbs.classList.remove('is-hidden');
+      } else {
+        galleryThumbs.innerHTML = '';
+        galleryThumbs.classList.add('is-hidden');
+      }
+
+      showImage(0);
+    }
+
+    // Показывает фото с номером index (по кругу) и синхронизирует подписи
+    function showImage(index) {
+      if (!galleryImages.length) {
+        modalImage.style.display = 'none';
+        modalImage.removeAttribute('src');
+        modalZoom.classList.add('is-hidden');
+        galleryCounter.classList.add('is-hidden');
+        return;
+      }
+
+      galleryIndex = (index + galleryImages.length) % galleryImages.length;
+      var many = galleryImages.length > 1;
+
+      modalImage.style.display = '';
+      modalImage.removeAttribute('src');   // чтобы событие load сработало заново
+      modalImage.src = galleryImages[galleryIndex];
+      modalImage.alt = (currentProduct && currentProduct.name ? currentProduct.name : '') +
+                       (many ? ' — фото ' + (galleryIndex + 1) + ' из ' + galleryImages.length : '');
+      if (currentProduct) modalImage.setAttribute('data-key', currentProduct.imageKey || '');
+      armImageWatcher(modalImage);          // не открылась — попросим сервер
+
+      modalZoom.classList.remove('is-hidden');
+      galleryCounter.textContent = many ? (galleryIndex + 1) + ' / ' + galleryImages.length : '';
+      galleryCounter.classList.toggle('is-hidden', !many);
+
+      Array.prototype.forEach.call(galleryThumbs.querySelectorAll('.thumb'), function (btn, i) {
+        btn.classList.toggle('is-active', i === galleryIndex);
+      });
+
+      if (!viewer.classList.contains('is-hidden')) updateViewer();
+    }
+
+    function stepImage(delta) {
+      if (galleryImages.length < 2) return;
+      showImage(galleryIndex + delta);
+    }
+
+    function fillModal(product) {
+      var key = product.imageKey || '';
+
+      modalPh.setAttribute('style', placeholderStyle(key));
+      modalPh.textContent = (product.name || '?').trim().charAt(0).toUpperCase();
+      modalMedia.classList.remove('has-image');
+
+      fillGallery(product);
+
+      modalTag.textContent = product.category || '';
+      modalTitle.textContent = product.name || '';
+      modalCode.textContent = product.code ? 'Артикул: ' + product.code : '';
+      // «Двухслойный» — напротив артикула, только у двухслойных
+      var isTwoLayer = /двухслой/i.test(product.quality || product.layers || '');
+      if (modalBadge) modalBadge.classList.toggle('is-hidden', !isTwoLayer);
+
+      modalStock.textContent = product.stock
+        ? 'В наличии · ' + formatNumber(product.stock) + ' шт.'
+        : 'Нет в наличии';
+      modalStock.className = 'stock' + (product.stock ? '' : ' is-out');
+
+      // Цены в строку: за 1 штуку слева, оптовая справа, подписи «за 1 шт.» / «за 20 шт.» под числами
+      modalPrice.textContent = money(product.price);
+
+      var optPrice = Number(product.price5) || 0;
+      if (optPrice > 0) {
+        modalPrice5.textContent = money(optPrice);
+        modalPriceOptCaption.textContent = wholesaleCaption(product.price5Title);
+        modalPriceOpt.classList.remove('is-hidden');
+      } else {
+        modalPriceOpt.classList.add('is-hidden');
+      }
+
+      // Характеристики — плитками; описание и комплектация — обычным текстом ниже
+      var specs = specRows(product);
+      modalSpecs.innerHTML = specs.map(function (item) {
+        return '<div class="spec">' +
+               '<span class="spec__icon">' + (SPEC_ICONS[item.icon] || '') + '</span>' +
+               '<span class="spec__label">' + esc(item.label) + '</span>' +
+               '<span class="spec__value">' + esc(item.value) + '</span></div>';
+      }).join('');
+      modalSpecs.className = 'specs' + (specs.length ? '' : ' is-hidden');
+
+      var prose = proseRows(product);
+      modalProse.innerHTML = prose.map(function (item) {
+        return '<div class="prose"><span class="prose__label">' + esc(item.label) + '</span>' +
+               '<span class="prose__text">' + esc(item.value) + '</span></div>';
+      }).join('');
+      modalProse.className = 'sheet__prose' + (prose.length ? '' : ' is-hidden');
+
+      // Ссылки «поделиться» — всегда на открытый сейчас товар
+      fillShare(product);
+    }
+
+    // id — код товара или ключ картинки; fromUrl — открытие по ссылке (не трогаем историю)
+    function openProduct(id, fromUrl) {
+      var product = findProduct(id);
+      if (!product) {
+        pendingProductId = id || '';   // данные ещё не загрузились — откроем после отрисовки
+        return;
+      }
+
+      pendingProductId = '';
+      currentProduct = product;
+      fillModal(product);
+
+      // Запоминаем, откуда пришли: после закрытия вернём фокус на эту же карточку
+      lastFocused = document.activeElement && document.activeElement.focus ? document.activeElement : null;
+
+      modal.classList.remove('is-hidden');
+      document.body.style.overflow = 'hidden';
+      tgBack();   // в Telegram показываем системную «Назад»
+
+      // Фокус уводим внутрь окна, иначе Tab продолжает ходить по каталогу под ним.
+      // На панель, а не на крестик: тогда рамка фокуса не бросается в глаза
+      window.setTimeout(function () {
+        if (modalPanel) modalPanel.focus();
+      }, 30);
+
+      if (!fromUrl) updateUrlState();
+    }
+
+    function closeModal(fromHistory) {
+      modal.classList.add('is-hidden');
+      viewer.classList.add('is-hidden');
+      currentProduct = null;
+      document.body.style.overflow = '';
+      // Возвращаем фокус туда, откуда карточку открыли
+      if (lastFocused && lastFocused.focus) {
+        try { lastFocused.focus(); } catch (e) { /* карточка уже перерисована */ }
+      }
+      lastFocused = null;
+      if (!fromHistory) updateUrlState();
+      tgBack();
+    }
+
+    // Tab внутри открытой карточки товара не должен уходить в каталог под ней
+    function trapFocus(event) {
+      var focusable = modalPanel.querySelectorAll('a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])');
+      if (!focusable.length) return;
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      var active = document.activeElement;
+      var outside = !modalPanel.contains(active);
+      if (event.shiftKey && (active === first || outside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || outside)) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    function openViewer() {
+      if (!galleryImages.length) return;
+      updateViewer();
+      viewer.classList.remove('is-hidden');
+    }
+
+    // Синхронизирует полноэкранный просмотр с текущим фото галереи
+    function updateViewer() {
+      var many = galleryImages.length > 1;
+      viewerImage.setAttribute('src', galleryImages[galleryIndex]);
+      viewerImage.alt = modalImage.alt || '';
+      viewer.classList.remove('is-actual');
+      viewerCounter.textContent = many ? (galleryIndex + 1) + ' / ' + galleryImages.length : '';
+      viewerCounter.classList.toggle('is-hidden', !many);
+      viewerPrev.classList.toggle('is-hidden', !many);
+      viewerNext.classList.toggle('is-hidden', !many);
+    }
+
+    function closeViewer() {
+      viewer.classList.add('is-hidden');
+      viewer.classList.remove('is-actual');
+      tgBack();
+    }
+
+    // Состояние в адресе страницы: категория и открытый товар.
+    // Так ссылку можно отправить клиенту — каталог откроется сразу на нужной вкладке.
+    // Работает только внутри Apps Script, в обычном браузере молча пропускаем.
+    function updateUrlState() {
+      try {
+        var params = [];
+        params.push('w=' + encodeURIComponent(WAREHOUSE));
+        var key = KEY_BY_CATEGORY[category];
+        if (key) params.push('cat=' + encodeURIComponent(key));
+        if (currentProduct) params.push('product=' + encodeURIComponent(currentProduct.code || currentProduct.imageKey));
+
+        var address = window.location.pathname + '?' + params.join('&') + (window.location.hash || '');
+        window.history.replaceState(null, '', address);
+      } catch (e) { /* старый браузер — не мешаем работать каталогу */ }
+    }
+
+    /* ------------------------- «Поделиться» ------------------------- */
+
+    // Ссылка на конкретный товар: адрес приложения + склад + артикул.
+    // Каталог читает ?w= и ?product= при загрузке и сам открывает эту карточку.
+    function shareUrl(product) {
+      var base = String(BASE_URL || '').trim();
+      if (!base) {
+        // Вне Apps Script (локальная проверка) — берём адрес страницы без параметров
+        base = String(window.location.href || '').split('#')[0].split('?')[0];
+      }
+      if (!base) return '';
+
+      var parts = ['w=' + encodeURIComponent(WAREHOUSE)];
+      var id = product && (product.code || product.imageKey);
+      if (id) parts.push('product=' + encodeURIComponent(id));
+
+      return base + (base.indexOf('?') === -1 ? '?' : '&') + parts.join('&');
+    }
+
+    // Текст сообщения: название товара и ссылка
+    function shareMessage(product) {
+      var name = product && product.name ? String(product.name).trim() : 'Товар';
+      return name + ' — СапСапыч';
+    }
+
+    // Кнопки соцсетей: у каждой свой адрес и свои параметры.
+    // MAX пока не документировал публичный адрес «поделиться» — используем тот же
+    // шаблон, что и его веб-виджет: max.ru/:share?text=…
+    function fillShare(product) {
+      var url = shareUrl(product);
+      var text = shareMessage(product);
+      var both = text + ' ' + url;
+      // Внутри Telegram «Поделиться» ведёт на мини-приложение: получатель сразу
+      // попадает в каталог на этом товаре, без экрана «Открыть ссылку?».
+      // Остальные соцсети и копирование адреса — обычная веб-ссылка.
+      var tgUrl = tgApp ? miniAppLink(product) : url;
+
+      var hrefs = {
+        shareVk: 'https://vk.com/share.php?url=' + encodeURIComponent(url) + '&title=' + encodeURIComponent(text),
+        shareTg: 'https://t.me/share/url?url=' + encodeURIComponent(tgUrl) + '&text=' + encodeURIComponent(text),
+        shareWa: 'https://wa.me/?text=' + encodeURIComponent(both),
+        shareMax: 'https://max.ru/:share?text=' + encodeURIComponent(both)
+      };
+
+      Object.keys(hrefs).forEach(function (id) {
+        var link = document.getElementById(id);
+        if (link) link.href = hrefs[id];
+      });
+
+      if (shareCopy) {
+        shareCopy.disabled = !url;
+        shareCopy.classList.remove('is-done');
+      }
+    }
+
+    function showToast(message) {
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('is-visible');
+      if (toastTimer) window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(function () {
+        toast.classList.remove('is-visible');
+        toastTimer = 0;
+      }, 2200);
+    }
+
+    // Копирование: сначала современный способ, если браузер не дал — старый через textarea
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(function () {
+          return legacyCopy(text);
+        });
+      }
+      return legacyCopy(text);
+    }
+
+    function legacyCopy(text) {
+      return new Promise(function (resolve, reject) {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.top = '-1000px';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+
+        var ok = false;
+        try {
+          area.select();
+          area.setSelectionRange(0, area.value.length);
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(area);
+
+        if (ok) resolve();
+        else reject(new Error('copy failed'));
+      });
+    }
+
+    function copyShareLink() {
+      // Внутри Telegram копируем ссылку мини-приложения — она открывает каталог сразу
+      var url = tgApp ? miniAppLink(currentProduct) : shareUrl(currentProduct);
+      if (!url) return;
+
+      copyText(url).then(function () {
+        if (shareCopy) {
+          shareCopy.classList.add('is-done');
+          window.setTimeout(function () { shareCopy.classList.remove('is-done'); }, 1500);
+        }
+        showToast('Ссылка скопирована');
+      }).catch(function () {
+        // Копировать не дали (браузер запретил) — показываем ссылку, её можно выделить руками
+        showToast('Скопируйте ссылку: ' + url);
+      });
+    }
+
+    if (shareCopy) shareCopy.addEventListener('click', copyShareLink);
+
+    /* --------------- прямые ссылки мини-приложения (startapp) --------------- */
+
+    // Параметр ?startapp= приходит в Telegram вместе с initData. Разрешены только
+    // A-Za-z0-9_- и не длиннее 512 символов. Наш формат:
+    //   vl            — склад
+    //   vl_9277       — склад и карточка товара
+    //   cat_sup       — категория
+    //   cat_kata_vl   — категория на конкретном складе
+    var startParamApplied = false;
+
+    function parseStartParam(raw) {
+      var value = String(raw || '').trim().toLowerCase();
+      if (!value || value.length > 512) return null;
+
+      var tokens = value.split(/[_\-]+/).filter(Boolean);
+      if (!tokens.length) return null;
+
+      var result = { warehouse: '', category: '', product: '', debug: false };
+      var mode = '';
+
+      for (var i = 0; i < tokens.length; i++) {
+        var token = tokens[i];
+        if (token === 'debug') { result.debug = true; continue; }
+        if (token === 'cat') { mode = 'cat'; continue; }
+        if (token === 'bl' || token === 'vl') { result.warehouse = token; mode = ''; continue; }
+        if (mode === 'cat') { result.category = token; mode = ''; continue; }
+        // всё остальное считаем артикулом (у нас они числовые)
+        if (/^[0-9]{2,12}$/.test(token)) result.product = token;
+      }
+
+      if (!result.warehouse && !result.category && !result.product && !result.debug) return null;
+      return result;
+    }
+
+    // Диагностика мини-приложения: открывается ссылкой …?startapp=debug
+    // Показывает, дошёл ли start_param и загрузился ли SDK — без консоли разработчика.
+    function showTgDebug(rawParam) {
+      var address = String(window.location.href || '');
+      var lines = [
+        'start_param (как прочитали) = ' + JSON.stringify(String(rawParam || '')),
+        'из адреса (#tgWebAppData) = ' + JSON.stringify(tgStartParamFromUrl()),
+        'SDK Telegram = ' + (tgApp ? 'загрузился' : 'НЕ загрузился'),
+        'тема = ' + (tgApp ? (tgApp.colorScheme || '?') : '—'),
+        'в адресе есть tgWebAppData = ' + (address.indexOf('tgWebAppData') >= 0 ? 'да' : 'нет'),
+        'склад сейчас = ' + WAREHOUSE,
+        'адрес (первые 160) = ' + address.slice(0, 160)
+      ];
+      var box = document.createElement('pre');
+      box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;margin:0;padding:10px 12px;' +
+        'background:rgba(0,21,26,.95);color:#7dd3fc;font:12px/1.45 ui-monospace,monospace;border-radius:12px;' +
+        'white-space:pre-wrap;word-break:break-all;max-height:65vh;overflow:auto';
+      box.textContent = lines.join('\n');
+      document.body.appendChild(box);
+    }
+
+    // Сообщаем серверу, что именно Telegram передал приложению. Нужно, чтобы
+    // разбирать случаи вида «кнопка ведёт на Владивосток, а открывается Балашиха»
+    // по фактам с устройства, а не догадками. Данные пользователя не отправляем.
+    var tgReported = false;
+    function tgReportContext() {
+      if (tgReported) return;
+      tgReported = true;
+
+      var address = String(window.location.href || '');
+      var params = [];
+      var hash = address.indexOf('#') >= 0 ? address.slice(address.indexOf('#') + 1).split('&') : [];
+      for (var i = 0; i < hash.length; i++) {
+        var eq = hash[i].indexOf('=');
+        if (eq > 0) params.push(hash[i].slice(0, eq));
+      }
+
+      var payload = {
+        href: address.slice(0, 120),
+        query: String(window.location.search || '').slice(0, 120),
+        hashParams: params.join(','),
+        startParam: tgStartParam(),
+        sdk: tgApp ? 'есть' : 'нет',
+        platform: tgApp && tgApp.platform ? tgApp.platform : '—',
+        warehouse: WAREHOUSE,
+        ua: String(navigator.userAgent || '').slice(0, 90)
+      };
+
+      try {
+        apiCall('diag', { d: JSON.stringify(payload) }, null, null);
+      } catch (e) { /* диагностика не должна мешать работе */ }
+    }
+
+    // Склад и категория применяются до первой отрисовки, товар — после загрузки данных
+    function applyStartState() {
+      if (startParamApplied) return false;
+      var parsed = parseStartParam(tgStartParam());
+      if (!parsed) return false;
+
+      startParamApplied = true;
+
+      if (parsed.debug) {
+        showTgDebug(tgStartParam());
+        return false;   // склад не трогаем — открываем как обычно
+      }
+
+      if (parsed.warehouse && parsed.warehouse !== WAREHOUSE) {
+        WAREHOUSE = parsed.warehouse;
+        WAREHOUSE_TITLE = { bl: 'Балашиха', vl: 'Владивосток' }[WAREHOUSE] || WAREHOUSE;
+        ALL = [];
+        imageCache = {};
+        requestedKeys = {};
+        pendingKeys = [];
+        retryKeys = [];
+        if (retryTimer) { window.clearTimeout(retryTimer); retryTimer = 0; }
+      }
+      if (parsed.category) {
+        var chosen = categoryFromKey(parsed.category);
+        if (chosen) category = chosen;
+      }
+      if (parsed.product) pendingProductId = parsed.product;
+      return true;
+    }
+
+    // Если SDK пришёл позже, чем стартовал каталог, ссылку всё равно применяем.
+    // Важно: смену склада здесь надо делать через switchWarehouse — он сбрасывает
+    // данные прошлого склада и запрашивает заново. Просто поменять WAREHOUSE нельзя:
+    // на экране остался бы каталог Балашихи с подписью Владивостока.
+    function applyStartParam() {
+      if (!tgApp || startParamApplied || !booted) return;
+
+      var parsed = parseStartParam(tgStartParam());
+      if (!parsed) return;
+      startParamApplied = true;
+
+      if (parsed.warehouse && parsed.warehouse !== WAREHOUSE) {
+        switchWarehouse(parsed.warehouse);
+        if (parsed.category) {
+          var chosenCategory = categoryFromKey(parsed.category);
+          if (chosenCategory) { category = chosenCategory; syncChips(); }
+        }
+        if (parsed.product) pendingProductId = parsed.product;
+        return;
+      }
+
+      if (parsed.category) {
+        var chosen = categoryFromKey(parsed.category);
+        if (chosen) { category = chosen; syncChips(); render(); }
+      }
+      if (parsed.product) openProduct(parsed.product, true);
+    }
+
+    // Ссылка на товар (или на склад) внутри Telegram — сразу мини-приложение
+    function miniAppLink(product) {
+      var tokens = [WAREHOUSE || 'bl'];
+      var id = product && (product.code || product.imageKey);
+      if (id) tokens.push(String(id).replace(/[^A-Za-z0-9]/g, ''));
+      return 'https://t.me/' + BOT_USERNAME + '/' + MINI_APP_NAME +
+        '?startapp=' + encodeURIComponent(tokens.join('_'));
+    }
+
+    // Из ссылки принимаем и ключ (?cat=sup), и русское название (?cat=Сапборды)
+    function categoryFromKey(value) {      var raw = String(value || '').trim();
+      if (!raw) return '';
+
+      var lower = raw.toLowerCase();
+      if (CATEGORY_BY_KEY[lower]) return CATEGORY_BY_KEY[lower];
+
+      var names = ['Сапборды', 'Катамараны', 'Каяки', 'Аксессуары', 'Автономные отопители', 'Паруса'];
+      for (var i = 0; i < names.length; i++) {
+        if (names[i].toLowerCase() === lower) return names[i];
+      }
+      return '';
+    }
+
+    // Применяет параметры из адреса: сначала категория, потом открытый товар
+    function applyLocationParams(location) {
+      var params = (location && location.parameter) || {};
+
+      // Склад из адреса (?w=vl). На Apps Script его уже учёл сервер, поэтому
+      // сработает только если значения расходятся (статическая сборка, смена ссылки).
+      var wantedWarehouse = String(params.w || '').toLowerCase();
+      if (wantedWarehouse && wantedWarehouse !== WAREHOUSE && (wantedWarehouse === 'bl' || wantedWarehouse === 'vl')) {
+        WAREHOUSE = wantedWarehouse;
+        WAREHOUSE_TITLE = { bl: 'Балашиха', vl: 'Владивосток' }[WAREHOUSE] || WAREHOUSE;
+        ALL = [];
+        imageCache = {};
+        requestedKeys = {};
+        pendingKeys = [];
+        retryKeys = [];
+        if (retryTimer) { window.clearTimeout(retryTimer); retryTimer = 0; }
+      }
+
+      var chosen = categoryFromKey(params.cat);
+      if (chosen && chosen !== category) {
+        category = chosen;
+        syncChips();
+        if (booted) render();
+      }
+
+      if (params.product) openProduct(params.product, true);
+    }
+
+    // Параметры берём из адреса страницы: она отдаётся напрямую, а не во фрейме,
+    // поэтому адрес доступен и его можно менять через history.replaceState.
+    function readLocationParams() {
+      var params = {};
+      var search = String(window.location.search || '').replace(/^\?/, '');
+      if (!search) return params;
+      var parts = search.split('&');
+      for (var i = 0; i < parts.length; i++) {
+        if (!parts[i]) continue;
+        var eq = parts[i].indexOf('=');
+        var name = eq > 0 ? parts[i].slice(0, eq) : parts[i];
+        var value = eq > 0 ? parts[i].slice(eq + 1) : '';
+        try { params[decodeURIComponent(name)] = decodeURIComponent(value.replace(/\+/g, ' ')); } catch (e) { /* пропускаем битое */ }
+      }
+      return params;
+    }
+
+    function restoreFromUrl() {
+      try {
+        applyLocationParams({ parameter: readLocationParams() });
+
+        window.addEventListener('popstate', function () {
+          applyLocationParams({ parameter: readLocationParams() });
+        });
+        return true;
+      } catch (e) {
+        return false;   // без истории страница просто работает как обычно
+      }
+    }
+
+    /* -------------------- добор картинок порциями -------------------- */
+
+    // Обновляет все картинки с этим ключом: и в сетке, и в открытой карточке товара
+    function setCardImage(key, dataUrl) {
+      var images = document.querySelectorAll('img[data-key]');
+      for (var i = 0; i < images.length; i++) {
+        var img = images[i];
+        if (img.getAttribute('data-key') !== key) continue;
+        if (isImageLoaded(img) && img.getAttribute('src') !== dataUrl) continue;   // фото уже на месте
+
+        disarmImageWatcher(img);
+        img.setAttribute('data-queued', '1');
+        img.style.display = '';
+        img.src = dataUrl;
+      }
+    }
+
+    // Картинка уже показана?
+    function isImageLoaded(img) {
+      return !!img && img.complete && img.naturalWidth > 0;
+    }
+
+    // Прямая ссылка может не только ошибиться, но и «зависнуть»: браузер держит
+    // запрос открытым, события error не приходит. Поэтому у каждой запрошенной
+    // картинки есть таймер: не дождались за IMAGE_TIMEOUT_MS — просим сервер.
+    // Картинку при этом не прячем: она может догрузиться сама.
+    function armImageWatcher(img) {
+      if (!img || isImageLoaded(img)) return;
+      if (img.getAttribute('data-watch') === '1') return;
+
+      var key = img.getAttribute('data-key');
+      if (!key) return;
+
+      img.setAttribute('data-watch', '1');
+      img.supTimer = window.setTimeout(function () {
+        img.removeAttribute('data-watch');
+        if (isImageLoaded(img)) return;
+        queueImage(key);
+      }, IMAGE_TIMEOUT_MS);
+    }
+
+    function disarmImageWatcher(img) {
+      if (!img) return;
+      if (img.supTimer) { window.clearTimeout(img.supTimer); img.supTimer = null; }
+      img.removeAttribute('data-watch');
+    }
+
+    // Начинаем загрузку конкретной картинки (data-src -> src)
+    function startImage(img) {
+      if (!img || img.getAttribute('data-queued') === '1') return;
+
+      var src = img.getAttribute('data-src');
+      if (!src) return;
+
+      img.setAttribute('data-queued', '1');
+      img.src = src;
+      armImageWatcher(img);
+    }
+
+    var imageObserver = null;
+
+    // Подгружает фото, когда карточка подходит к экрану: сто тяжёлых запросов
+    // сразу браузер не тянет, а Google отвечает на такую пачку блокировкой.
+    function observeImages(root) {
+      var scope = root || document;
+      var images = scope.querySelectorAll('img[data-key]');
+      for (var i = 0; i < images.length; i++) {
+        var img = images[i];
+        if (isImageLoaded(img) || img.getAttribute('data-queued') === '1') continue;
+
+        if (typeof IntersectionObserver === 'undefined') {
+          startImage(img);   // старый браузер — грузим как раньше
+          continue;
+        }
+        if (!imageObserver) {
+          imageObserver = new IntersectionObserver(function (entries) {
+            for (var e = 0; e < entries.length; e++) {
+              if (!entries[e].isIntersecting) continue;
+              startImage(entries[e].target);
+              imageObserver.unobserve(entries[e].target);
+            }
+          }, { rootMargin: '500px 0px' });
+        }
+        imageObserver.observe(img);
+      }
+    }
+
+    // Запускает вызовы сервера, пока есть очередь и свободные места
+    function pumpImages() {
+      while (batchRunning < IMAGE_PARALLEL && pendingKeys.length) startBatch();
+    }
+
+    function startBatch() {
+      var keys = pendingKeys.splice(0, IMAGE_BATCH);
+      if (!keys.length) return;
+
+      batchRunning++;
+      apiCall('images', { w: WAREHOUSE, keys: keys.join('|') }, function (data) {
+        finishBatch(keys, (data && data.images) || null);
+      }, function () {
+        finishBatch(keys, null);
+      });
+    }
+
+    function finishBatch(keys, images) {
+      batchRunning = Math.max(0, batchRunning - 1);
+
+      for (var i = 0; i < keys.length; i++) {
+        var dataUrl = images && images[keys[i]];
+        if (dataUrl) {
+          imageCache[keys[i]] = dataUrl;
+          setCardImage(keys[i], dataUrl);
+        } else if (retryKeys.indexOf(keys[i]) === -1) {
+          retryKeys.push(keys[i]);   // не отдалось — попробуем ещё раз после паузы
+        }
+      }
+
+      // Повторяем с паузой, чтобы не долбить сервер, если он занят сборкой ссылок.
+      // Число попыток ограничено, поэтому «вечного» цикла не будет.
+      if (retryKeys.length && !retryTimer) {
+        retryTimer = window.setTimeout(function () {
+          retryTimer = 0;
+          var again = retryKeys.splice(0);
+          for (var j = 0; j < again.length; j++) {
+            var key = again[j];
+            if (imageCache[key]) continue;
+            var tries = requestedKeys[key] || 0;
+            if (tries >= IMAGE_MAX_TRIES) continue;
+            requestedKeys[key] = tries + 1;
+            if (pendingKeys.indexOf(key) === -1) pendingKeys.push(key);
+          }
+          pumpImages();
+        }, 2500);
+      }
+
+      pumpImages();   // следующая порция
+    }
+
+    // Ставит картинку в очередь на добор через сервер
+    function queueImage(key) {
+      if (!key || !key.length || imageCache[key]) return;
+
+      var tries = requestedKeys[key] || 0;
+      if (tries >= IMAGE_MAX_TRIES) return;
+
+      requestedKeys[key] = tries + 1;
+      if (pendingKeys.indexOf(key) === -1) pendingKeys.push(key);
+      pumpImages();
+    }
+
+    /* ------------------------- загрузка данных ------------------------- */
+
+    // Данные теперь приходят по JSONP, поэтому проверять google.script не нужно
+    function googleReady() {
+      return true;
+    }
+
+    function applyProducts(products) {
+      ALL = Array.isArray(products) ? products : [];
+      writeCache(ALL);
+      buildChips();
+      syncWarehouses();
+    }
+
+    // Убираем с экрана всё от прошлого склада: товары, счётчик, категории.
+    // Нужно, чтобы под шкалой загрузки не висел старый каталог, пока грузится новый.
+    function clearCatalog() {
+      ALL = [];
+      if (grid) grid.innerHTML = '';
+      if (counter) counter.textContent = '';
+      if (chips) chips.innerHTML = '';
+      if (stateBox) {
+        stateBox.className = 'state is-hidden';
+        stateBox.innerHTML = '';
+      }
+      window.scrollTo(0, 0);
+    }
+
+    // silent = true: фоновое обновление, уже показанный каталог не сбрасываем
+    function refreshProducts(silent) {
+      if (!googleReady()) {
+        loader.classList.add('is-hidden');
+        showState('Откройте страницу по ссылке опубликованного веб-приложения Google Apps Script.');
+        return;
+      }
+
+      if (!silent) {
+        clearCatalog();   // чистое поле: пока нет новых данных — ни одного товара на экране
+        startLoader();
+      }
+
+      apiCall('products', { w: WAREHOUSE, force: silent ? 0 : 1 }, function (data) {
+        var products = (data && data.products) || [];
+        var scrollY = window.scrollY;
+        applyProducts(products);
+        syncChips();         // активная категория могла прийти из ссылки
+        render();
+        if (silent) window.scrollTo(0, scrollY);
+        finishLoader();
+        if (pendingProductId) openProduct(pendingProductId, true);
+      }, function (error) {
+        if (silent) return;   // при фоновом обновлении старые данные лучше ошибки
+        var message = error && error.message ? error.message : 'неизвестная ошибка';
+        loader.classList.add('is-hidden');
+        showState('Не удалось загрузить каталог.<span class="state__hint">' + esc(message) + '</span>');
+      });
+    }
+
+    function boot() {
+      var start = function () {
+        if (booted) return;
+        booted = true;
+
+        var cached = readCache();
+
+        if (cached) {
+          // Мгновенный показ из кэша браузера, без обращения к Google
+          ALL = cached.products;
+          buildChips();        // категории — по данным этого склада, а не из HTML
+          syncChips();         // активная категория могла прийти из ссылки
+          syncWarehouses();
+          render();
+          loader.classList.add('is-hidden');
+          if (pendingProductId) openProduct(pendingProductId, true);
+          if (Date.now() - cached.time > CACHE_TTL_MS) refreshProducts(true);
+          return;
+        }
+
+        refreshProducts(false);
+      };
+
+      // Категорию из ссылки читаем до первой отрисовки, иначе мелькнёт «Все».
+      // Ссылка мини-приложения (?startapp=…) приоритетнее: если она есть, адрес
+      // страницы уже не нужен — Telegram передал состояние внутри себя.
+      // SDK грузится асинхронно, поэтому сначала коротко ждём его: иначе первый
+      // запрос уйдёт за складом по умолчанию (Балашиха) даже при ссылке на Владивосток.
+      var proceed = function () {
+        if (applyStartState()) {
+          syncWarehouses();
+          start();
+          return;
+        }
+
+        // Если Apps Script не ответит за 400 мс — стартуем как обычно.
+        if (restoreFromUrl()) window.setTimeout(start, 400);
+        else start();
+
+        window.setTimeout(tgReportContext, 1500);
+      };
+
+      // Внутри Telegram ждём SDK (там есть start_param), в браузере стартуем сразу.
+      if (tgLooksLikeTelegram()) tgWaitForSdk(proceed, 1200);
+      else proceed();
+    }
+
+    /* --------------------------- события --------------------------- */
+
+    // Картинка загрузилась — прячем буквенную заглушку, фото ложится на белый фон.
+    // События load/error не всплывают, поэтому слушаем на фазе перехвата.
+    document.addEventListener('load', function (event) {
+      var target = event.target;
+      if (target && target.tagName === 'IMG' && target.parentElement) {
+        disarmImageWatcher(target);
+        target.parentElement.classList.add('has-image');
+      }
+    }, true);
+
+    // Картинка не загрузилась — прячем её и просим сервер отдать фото в base64
+    document.addEventListener('error', function (event) {
+      var target = event.target;
+      if (!target || target.tagName !== 'IMG') return;
+      disarmImageWatcher(target);
+      target.style.display = 'none';
+      queueImage(target.getAttribute('data-key'));
+    }, true);
+
+    searchInput.addEventListener('input', function () {
+      query = searchInput.value;
+      render();
+    });
+
+    chips.addEventListener('click', function (event) {
+      var chip = event.target.closest('.chip');
+      if (!chip) return;
+      setCategory(chip.getAttribute('data-cat') || 'all');
+    });
+
+    // Открытие карточки товара: клик по фото, по названию или по кнопке «Подробнее»
+    grid.addEventListener('click', function (event) {
+      var trigger = event.target.closest('[data-open]');
+      if (!trigger) return;
+      if (event.target.closest('a')) return;   // по ссылкам ходим как обычно
+      event.preventDefault();
+      openProduct(trigger.getAttribute('data-open'), false);
+    });
+
+    // Закрытие карточки: крестик, кнопка «Закрыть», клик по затемнению
+    modal.addEventListener('click', function (event) {
+      if (event.target.closest('[data-close]')) closeModal(false);
+    });
+
+    modalZoom.addEventListener('click', openViewer);
+    modalImage.addEventListener('click', openViewer);
+
+    // Галерея: миниатюры и стрелки
+    galleryThumbs.addEventListener('click', function (event) {
+      var thumb = event.target.closest('.thumb');
+      if (!thumb) return;
+      showImage(Number(thumb.getAttribute('data-index')) || 0);
+    });
+    galleryPrev.addEventListener('click', function () { stepImage(-1); });
+    galleryNext.addEventListener('click', function () { stepImage(1); });
+
+    // Свайп по фото: влево — следующее, вправо — предыдущее
+    function bindSwipe(element) {
+      var startX = 0;
+      var startY = 0;
+      var tracking = false;
+      element.addEventListener('touchstart', function (event) {
+        if (event.touches.length !== 1) return;
+        tracking = true;
+        startX = event.touches[0].clientX;
+        startY = event.touches[0].clientY;
+      }, { passive: true });
+      element.addEventListener('touchend', function (event) {
+        if (!tracking) return;
+        tracking = false;
+        var touch = event.changedTouches[0];
+        if (!touch) return;
+        var dx = touch.clientX - startX;
+        var dy = touch.clientY - startY;
+        if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) stepImage(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    }
+    bindSwipe(modalMedia);
+    bindSwipe(viewer);
+
+    // Просмотр фото: клик по изображению — показать 100%, клик по фону — закрыть,
+    // отдельная кнопка в углу тоже закрывает
+    viewer.addEventListener('click', function (event) {
+      if (event.target === viewerImage) {
+        viewer.classList.toggle('is-actual');
+        return;
+      }
+      closeViewer();
+    });
+
+    viewerClose.addEventListener('click', function (event) {
+      event.stopPropagation();
+      closeViewer();
+    });
+
+    viewerPrev.addEventListener('click', function (event) {
+      event.stopPropagation();
+      stepImage(-1);
+    });
+    viewerNext.addEventListener('click', function (event) {
+      event.stopPropagation();
+      stepImage(1);
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Tab' || event.keyCode === 9) {
+        if (!modal.classList.contains('is-hidden')) { trapFocus(event); return; }
+      }
+      // Стрелки листают галерею, когда открыта карточка товара
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        var inModal = !modal.classList.contains('is-hidden');
+        var inViewer = !viewer.classList.contains('is-hidden');
+        if (inModal || inViewer) {
+          if (viewer.classList.contains('is-actual')) return;   // в режиме 100% стрелки прокручивают фото
+          event.preventDefault();
+          stepImage(event.key === 'ArrowLeft' ? -1 : 1);
+          return;
+        }
+      }
+      if (event.key !== 'Escape' && event.keyCode !== 27) return;
+      if (document.querySelector('.contact.is-open')) { closeContactMenus(); return; }
+      if (!viewer.classList.contains('is-hidden')) { closeViewer(); return; }
+      if (!modal.classList.contains('is-hidden')) closeModal(false);
+    });
+
+    // Подсказка прокрутки категорий обновляется при прокрутке и смене размера окна
+    chips.addEventListener('scroll', updateChipsHint);
+
+    // В узком поле телефона длинный плейсхолдер обрезается — подбираем текст под ширину
+    function tuneSearchPlaceholder() {
+      if (!searchInput) return;
+      var narrow = window.innerWidth < 520;
+      searchInput.setAttribute('placeholder', narrow ? 'Поиск' : 'Название или артикул');
+    }
+    window.addEventListener('resize', function () {
+      updateChipsHint();
+      tuneSearchPlaceholder();
+    });
+    tuneSearchPlaceholder();
+
+    // Данные обновляются автоматически: свежий кэш живёт 3 минуты, дальше каталог
+    // перезапрашивает таблицу сам. Кнопки ручного обновления покупателю не нужна.
+
+    /* ------------------- кнопка «Связаться» ------------------- */
+
+    // Кнопка с выбором мессенджера в карточке товара
+    document.getElementById('modalContactSlot').innerHTML = contactHTML('contact--up');
+
+    document.addEventListener('click', function (event) {
+      var toggle = event.target.closest('.contact__toggle');
+      if (toggle) {
+        event.preventDefault();
+        toggleContactMenu(toggle);
+        return;
+      }
+      // пункт списка — ссылка откроется сама, список просто закрываем
+      if (event.target.closest('.contact-menu__item')) {
+        closeContactMenus();
+        return;
+      }
+      if (!event.target.closest('.contact-menu')) closeContactMenus();
+    });
+
+    boot();
+  })();
+  
+  </script>
+</body>
+</html>

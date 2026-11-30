@@ -1,0 +1,16 @@
+# секреты и служебные данные — никогда не публикуются
+secrets/
+node_modules/
+
+# рабочие выгрузки и кэши
+photos-*.json
+photos-*/
+iu-*.json
+iu-*.csv
+*.log
+preview/
+templates/
+
+# системные файлы
+.DS_Store
+Thumbs.db
